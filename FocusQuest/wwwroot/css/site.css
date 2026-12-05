@@ -1,22 +1,343 @@
-html {
-  font-size: 14px;
+:root {
+    --fq-bg: #f3f5fc;
+    --fq-surface: #ffffff;
+    --fq-ink: #0f172a;
+    --fq-muted: #64748b;
+    --fq-border: rgba(15, 23, 42, 0.08);
+    --fq-indigo-900: #120d36;
+    --fq-indigo-800: #1e1654;
+    --fq-indigo-600: #4f46e5;
+    --fq-violet-500: #7c3aed;
+    --fq-amber-400: #fbbf24;
+    --fq-amber-500: #f59e0b;
+    --fq-emerald-500: #10b981;
+    --fq-rose-500: #f43f5e;
+    --fq-radius: 1.15rem;
+    --fq-shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
+    --fq-shadow-md: 0 14px 36px rgba(30, 22, 84, 0.10);
+    --fq-shadow-glow: 0 18px 45px rgba(79, 70, 229, 0.28);
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+body.fq-body {
+    background:
+        radial-gradient(circle at 12% 0%, rgba(124, 58, 237, 0.08), transparent 36%),
+        radial-gradient(circle at 92% 10%, rgba(79, 70, 229, 0.07), transparent 34%),
+        var(--fq-bg);
+    color: var(--fq-ink);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+h1, h2, h3, .fq-display, .fq-brand {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.02em;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+/* Navbar */
+.fq-navbar {
+    background: rgba(18, 13, 54, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.7rem 0;
 }
 
-body {
-  margin-bottom: 60px;
+.fq-brand {
+    font-size: 1.25rem;
+    color: #fff !important;
+}
+
+.fq-brand-accent {
+    color: var(--fq-amber-400);
+}
+
+.fq-logo-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--fq-indigo-600), var(--fq-violet-500));
+    color: var(--fq-amber-400);
+    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.45);
+    font-size: 1.1rem;
+}
+
+.fq-nav-link {
+    color: rgba(255, 255, 255, 0.80) !important;
+    font-weight: 500;
+    padding: 0.45rem 0.85rem !important;
+    border-radius: 0.65rem;
+    transition: all 0.18s ease;
+}
+
+.fq-nav-link:hover, .fq-nav-link.active {
+    color: #fff !important;
+    background: rgba(255, 255, 255, 0.10);
+}
+
+.fq-user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.7rem 0.3rem 0.35rem;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.fq-user-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--fq-amber-400), #f97316);
+    color: #111827;
+    font-weight: 800;
+    font-size: 0.78rem;
+}
+
+.fq-role-tag {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(124, 58, 237, 0.45);
+    color: #e9d5ff;
+}
+
+/* Buttons */
+.fq-btn-accent {
+    background: linear-gradient(135deg, var(--fq-amber-400), var(--fq-amber-500));
+    color: #111827 !important;
+    font-weight: 700;
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.32);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.fq-btn-accent:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgba(245, 158, 11, 0.42);
+}
+
+.fq-btn-primary {
+    background: linear-gradient(135deg, var(--fq-indigo-600), var(--fq-violet-500));
+    color: #fff !important;
+    font-weight: 600;
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.fq-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgba(79, 70, 229, 0.38);
+}
+
+.fq-btn-ghost {
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: background 0.16s ease;
+}
+
+.fq-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Hero Section */
+.fq-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #120d36 0%, #24196b 48%, #4c1d95 100%);
+    color: #fff;
+    border-radius: 1.5rem;
+    padding: 3.2rem 2.5rem;
+    box-shadow: var(--fq-shadow-glow);
+}
+
+.fq-hero::before {
+    content: "";
+    position: absolute;
+    width: 360px;
+    height: 360px;
+    top: -120px;
+    right: -80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.22), transparent 70%);
+    pointer-events: none;
+}
+
+.fq-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: var(--fq-amber-400);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.fq-glass-panel {
+    background: rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 1.25rem;
+    padding: 1.6rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+/* Cards & Stats */
+.fq-card {
+    background: var(--fq-surface);
+    border: 1px solid var(--fq-border);
+    border-radius: var(--fq-radius);
+    box-shadow: var(--fq-shadow-sm);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.fq-card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--fq-shadow-md);
+}
+
+.fq-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+/* Exam Boss Health Bar */
+.fq-boss-bar {
+    height: 18px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.12);
+    overflow: hidden;
+    padding: 3px;
+}
+
+.fq-boss-bar-dark {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.fq-boss-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ef4444, #f97316, #fbbf24);
+    box-shadow: 0 0 14px rgba(244, 63, 94, 0.55);
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fq-boss-bar-defeated {
+    background: linear-gradient(90deg, #10b981, #34d399);
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+}
+
+@keyframes fqPulseDamage {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.02); box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.3); }
+    100% { transform: scale(1); }
+}
+
+.fq-damage-flash {
+    animation: fqPulseDamage 0.6s ease;
+}
+
+/* Alerts */
+.fq-alert {
+    border: none;
+    border-radius: 0.9rem;
+    box-shadow: var(--fq-shadow-sm);
+    font-weight: 500;
+}
+
+.fq-alert-success {
+    background: #ecfdf5;
+    color: #065f46;
+    border-left: 4px solid var(--fq-emerald-500);
+}
+
+.fq-alert-danger {
+    background: #fff1f2;
+    color: #9f1239;
+    border-left: 4px solid var(--fq-rose-500);
+}
+
+/* Auth Cards */
+.fq-auth-shell {
+    max-width: 920px;
+    margin: 1rem auto;
+    border-radius: 1.4rem;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--fq-border);
+    box-shadow: var(--fq-shadow-md);
+}
+
+.fq-auth-aside {
+    background: linear-gradient(155deg, #120d36 0%, #312e81 55%, #5b21b6 100%);
+    color: #fff;
+    padding: 2.5rem 2rem;
+}
+
+.fq-form-control {
+    border-radius: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #cbd5e1;
+}
+
+.fq-form-control:focus {
+    border-color: var(--fq-indigo-600);
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+}
+
+.fq-password-meter {
+    height: 7px;
+    border-radius: 999px;
+    background-color: #e2e8f0;
+    overflow: hidden;
+    margin-top: 0.45rem;
+}
+
+.fq-password-meter-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.fq-footer {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+}
+
+/* Responsive mobile-first tweaks */
+@media (max-width: 767.98px) {
+    .fq-hero {
+        padding: 2rem 1.35rem;
+        border-radius: 1.1rem;
+    }
+
+    .fq-hero h1 {
+        font-size: 1.85rem;
+    }
 }

@@ -1,6 +1,32 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@{
+    ViewData["Title"] = "Rules & Privacy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="fq-card p-4">
+    <h1 class="h3 fw-bold mb-3">Focus Quest Accountability Rules &amp; Privacy</h1>
+    <p class="text-muted">
+        Focus Quest enforces all academic accountability rules on the server so exam readiness scores remain honest and reliable.
+    </p>
+
+    <div class="row g-3 mt-2">
+        <div class="col-md-6">
+            <h2 class="h5 fw-bold">Core Server-Enforced Rules</h2>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item">Unique email per user and salted PBKDF2 password hashing.</li>
+                <li class="list-group-item">5 consecutive failed logins trigger a 15-minute account lockout.</li>
+                <li class="list-group-item">Quest deadlines cannot be set in the past, and completed quests cannot be repeated.</li>
+                <li class="list-group-item">Pomodoro sessions must be 15–60 minutes, non-overlapping, and at least 80% completed.</li>
+                <li class="list-group-item">Daily XP cap prevents gaming; Exam Boss HP stays between 0 and 100 with a one-time defeat bonus.</li>
+            </ul>
+        </div>
+        <div class="col-md-6">
+            <h2 class="h5 fw-bold">Security &amp; Data Handling</h2>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item">Strict Role-Based Access Control separates Student, Mentor, and Admin features.</li>
+                <li class="list-group-item">Parameterized EF Core queries protect against SQL injection.</li>
+                <li class="list-group-item">Anti-forgery tokens protect all state-changing forms against CSRF attacks.</li>
+                <li class="list-group-item">No plaintext passwords or secret keys are stored in the repository or database.</li>
+            </ul>
+        </div>
+    </div>
+</div>

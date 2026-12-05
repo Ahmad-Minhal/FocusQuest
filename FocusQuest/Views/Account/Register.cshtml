@@ -4,59 +4,79 @@
     var allowFirstAdmin = ViewBag.AllowFirstAdmin is true;
 }
 
-<div class="row justify-content-center py-4">
-    <div class="col-md-6">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h2 class="h4 mb-3">Create Focus Quest Account</h2>
-                <form asp-action="Register" method="post">
-                    @Html.AntiForgeryToken()
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
-
-                    <div class="mb-3">
-                        <label asp-for="Name" class="form-label">Full Name</label>
-                        <input asp-for="Name" class="form-control" placeholder="Ahmad Minhal" />
-                        <span asp-validation-for="Name" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" placeholder="student@university.edu" />
-                        <span asp-validation-for="Email" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Role" class="form-label">Account Role</label>
-                        <select asp-for="Role" class="form-select">
-                            <option value="Student">Student</option>
-                            <option value="Mentor">Mentor (Teacher / CR)</option>
-                            @if (allowFirstAdmin)
-                            {
-                                <option value="Admin">Administrator (Initial Setup)</option>
-                            }
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Password" class="form-label"></label>
-                        <input asp-for="Password" class="form-control" />
-                        <div class="form-text">Minimum 8 characters with uppercase, lowercase, and a digit.</div>
-                        <span asp-validation-for="Password" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="ConfirmPassword" class="form-label">Confirm Password</label>
-                        <input asp-for="ConfirmPassword" class="form-control" />
-                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100">Register</button>
-                </form>
-
-                <p class="mt-3 mb-0 text-center small">
-                    Already have an account? <a asp-action="Login">Sign in</a>
-                </p>
-            </div>
+<div class="fq-auth-shell row g-0">
+    <div class="col-md-5 fq-auth-aside d-none d-md-flex flex-column justify-content-between">
+        <div>
+            <span class="fq-hero-badge mb-3"><i class="bi bi-rocket-takeoff-fill"></i> Join Focus Quest</span>
+            <h2 class="h3 fw-bold mb-3">Study Smarter, Measure Honestly</h2>
+            <ul class="list-unstyled small opacity-75 d-grid gap-2 mt-3">
+                <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Track courses, topics &amp; exam bosses</li>
+                <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Server-validated Pomodoro timer</li>
+                <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Earn XP, coins, badges &amp; streaks</li>
+                <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Compete on live weekly leaderboards</li>
+            </ul>
         </div>
+        <div class="small opacity-75 pt-3 border-top border-white border-opacity-10">
+            Role-based workspaces for Students, Mentors &amp; Administrators.
+        </div>
+    </div>
+    <div class="col-md-7 p-4 p-md-5">
+        <h1 class="h4 fw-bold mb-1">Create Your Account</h1>
+        <p class="text-muted small mb-4">Get started in under 30 seconds</p>
+
+        <form asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert fq-alert fq-alert-danger py-2 small" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label fw-semibold small">Full Name</label>
+                <input asp-for="Name" class="form-control fq-form-control" placeholder="e.g. Ameer Hamza" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label fw-semibold small">Email Address</label>
+                <input asp-for="Email" class="form-control fq-form-control" placeholder="student@university.edu" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Role" class="form-label fw-semibold small">Account Role</label>
+                <select asp-for="Role" class="form-select fq-form-control">
+                    <option value="Student">Student</option>
+                    <option value="Mentor">Mentor (Teacher / Class Rep)</option>
+                    @if (allowFirstAdmin)
+                    {
+                        <option value="Admin">Administrator (Initial Setup)</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label fw-semibold small">Password</label>
+                <input asp-for="Password" id="fqPasswordInput" class="form-control fq-form-control" autocomplete="new-password" />
+                <div class="fq-password-meter">
+                    <div id="fqPasswordMeterFill" class="fq-password-meter-fill"></div>
+                </div>
+                <div id="fqPasswordHint" class="form-text">
+                    Minimum 8 characters with uppercase, lowercase, and at least one number.
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="ConfirmPassword" class="form-label fw-semibold small">Confirm Password</label>
+                <input asp-for="ConfirmPassword" class="form-control fq-form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn fq-btn-accent w-100 py-2">
+                <i class="bi bi-check2-circle me-1"></i>Create Account
+            </button>
+        </form>
+
+        <p class="mt-4 mb-0 text-center small text-muted">
+            Already registered? <a asp-action="Login" class="fw-bold text-decoration-none">Sign in</a>
+        </p>
     </div>
 </div>
