@@ -1,0 +1,121 @@
+@model FocusQuest.ViewModels.RewardsStoreViewModel
+@{
+    ViewData["Title"] = "Rewards & Badges";
+}
+
+<section class="fq-arena mb-4">
+    <div class="row align-items-center g-3 position-relative">
+        <div class="col-md-8">
+            <span class="fq-hero-badge mb-2"><i class="bi bi-gift-fill"></i> Student Rewards &amp; Achievements</span>
+            <h1 class="h2 fw-bold mb-1">Redeem Hard-Earned Study Coins</h1>
+            <p class="small opacity-75 mb-0">Spend coins earned from real study quests and validated Pomodoro sessions — or unlock all 5 achievement badges.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <div class="fq-glass-panel d-inline-block text-start">
+                <div class="small opacity-75">Available Balance</div>
+                <div class="h2 fw-bold text-warning mb-0"><i class="bi bi-coin me-2"></i>@Model.StudentCoins Coins</div>
+                <div class="small opacity-75">Level @Model.StudentLevel &bull; @Model.StudentXp Total XP</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Rewards Store -->
+<section class="mb-5">
+    <h2 class="h4 fw-bold mb-3"><i class="bi bi-shop text-primary me-2"></i>Rewards Store</h2>
+    <div class="row g-3">
+        @foreach (var reward in Model.AvailableRewards)
+        {
+            var canAfford = Model.StudentCoins >= reward.CoinCost;
+            <div class="col-sm-6 col-lg-3">
+                <div class="fq-card fq-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fq-stat-icon bg-warning bg-opacity-15 text-warning">
+                                <i class="bi bi-gift-fill"></i>
+                            </span>
+                            <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-bold">
+                                <i class="bi bi-coin me-1"></i>@reward.CoinCost
+                            </span>
+                        </div>
+                        <h3 class="h6 fw-bold mb-1">@reward.RewardName</h3>
+                        <p class="small text-muted mb-3">@reward.Description</p>
+                    </div>
+                    <form asp-action="Redeem" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="rewardId" value="@reward.RewardId" />
+                        <button type="submit" class="btn btn-sm w-100 py-2 @(canAfford ? "fq-btn-primary" : "btn-outline-secondary")">
+                            @(canAfford ? "Redeem Reward" : $"Need {reward.CoinCost - Model.StudentCoins} more coins")
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Achievement Badges -->
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold mb-0"><i class="bi bi-award-fill text-warning me-2"></i>Achievement Badges</h2>
+        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2">
+            @Model.EarnedBadgeIds.Count / @Model.AllBadges.Count Unlocked
+        </span>
+    </div>
+    <div class="row g-3">
+        @foreach (var badge in Model.AllBadges)
+        {
+            var unlocked = Model.EarnedBadgeIds.Contains(badge.BadgeId);
+            <div class="col-sm-6 col-lg-4">
+                <div class="fq-badge-tile @(unlocked ? "fq-badge-unlocked" : "fq-badge-locked") h-100 d-flex align-items-start gap-3">
+                    <div class="fq-stat-icon @(unlocked ? "bg-warning text-dark" : "bg-secondary bg-opacity-25 text-secondary")">
+                        <i class="bi bi-@(badge.Icon)-fill"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-bold">@badge.Name</span>
+                            @if (unlocked)
+                            {
+                                <span class="badge bg-success rounded-pill" style="font-size:0.68rem;">Earned</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary rounded-pill" style="font-size:0.68rem;">Locked</span>
+                            }
+                        </div>
+                        <p class="small text-muted mb-0 mt-1">@badge.Description</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Redemption History -->
+@if (Model.Redemptions.Any())
+{
+    <section class="fq-card p-4">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-receipt text-primary me-2"></i>Redemption History</h2>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Reward</th>
+                        <th>Coins Spent</th>
+                        <th>Redeemed On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Redemptions)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@r.Reward?.RewardName</td>
+                            <td><span class="badge bg-warning text-dark">-@r.CoinsSpent Coins</span></td>
+                            <td class="text-muted">@r.RedeemedAtUtc.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
