@@ -1,7 +1,11 @@
 using FocusQuest.Data;
 using FocusQuest.Middleware;
+using FocusQuest.Models;
 using FocusQuest.Repositories;
 using FocusQuest.Repositories.Interfaces;
+using FocusQuest.Services;
+using FocusQuest.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,6 +26,10 @@ builder.Services.AddScoped<IQuestRepository, QuestRepository>();
 builder.Services.AddScoped<IFocusSessionRepository, FocusSessionRepository>();
 builder.Services.AddScoped<IGamificationRepository, GamificationRepository>();
 builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+
+// Register Business Logic Layer (Services) via Dependency Injection.
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();
 
