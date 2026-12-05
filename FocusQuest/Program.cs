@@ -33,7 +33,13 @@ builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<IBossBattleService, BossBattleService>();
+builder.Services.AddScoped<IBadgeService, BadgeService>();
+builder.Services.AddScoped<IRewardService, RewardService>();
 builder.Services.AddScoped<IQuestService, QuestService>();
+builder.Services.AddScoped<IFocusSessionService, FocusSessionService>();
+builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddScoped<IChallengeService, ChallengeService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 
 // Configure Cookie Authentication & Role-Based Authorization.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

@@ -1,0 +1,225 @@
+@model FocusQuest.Models.Course
+@{
+    ViewData["Title"] = Model.CourseName;
+    var defaultDeadline = DateTime.Now.AddDays(3).ToString("yyyy-MM-ddTHH:mm");
+    var defaultExamDate = DateTime.Now.AddDays(14).ToString("yyyy-MM-ddTHH:mm");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <a asp-action="Index" class="small text-decoration-none fw-semibold"><i class="bi bi-arrow-left me-1"></i>All Courses</a>
+        <h1 class="h3 fw-bold mb-1 mt-1">@Model.CourseName</h1>
+        <p class="text-muted small mb-0">@(string.IsNullOrWhiteSpace(Model.Description) ? "Break this course into topics, quests, and an Exam Boss." : Model.Description)</p>
+    </div>
+</div>
+
+<!-- Exam Boss Arena for this Course -->
+<section class="fq-arena mb-4">
+    <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-7">
+            <span class="fq-hero-badge mb-2"><i class="bi bi-shield-fill-exclamation"></i> Course Exam Bosses</span>
+            @if (!Model.ExamBosses.Any())
+            {
+                <h2 class="h4 fw-bold mb-1">No Exam Boss Spawned Yet</h2>
+                <p class="small opacity-75 mb-0">
+                    Spawn your upcoming Midterm or Final Exam on the right. Every completed quest and validated Pomodoro session deals real damage!
+                </p>
+            }
+            else
+            {
+                <div class="d-grid gap-3 mt-2">
+                    @foreach (var boss in Model.ExamBosses.OrderBy(b => b.ExamDateUtc))
+                    {
+                        <div class="fq-glass-panel" data-boss-id="@boss.ExamId">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <div class="fw-bold">@boss.ExamTitle</div>
+                                    <div class="small opacity-75">Exam Date: @boss.ExamDateUtc.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</div>
+                                </div>
+                                @if (boss.IsDefeated)
+                                {
+                                    <span class="badge bg-success px-3 py-2 rounded-pill"><i class="bi bi-trophy-fill me-1"></i>DEFEATED!</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger px-3 py-2 rounded-pill boss-hp-label">@boss.BossHealth / 100 HP</span>
+                                }
+                            </div>
+                            <div class="fq-boss-bar fq-boss-bar-dark mb-2">
+                                <div class="fq-boss-bar-fill @(boss.IsDefeated ? "fq-boss-bar-defeated" : "") boss-hp-bar"
+                                     style="width: @(boss.IsDefeated ? 100 : boss.BossHealth)%;"></div>
+                            </div>
+                            <div class="small opacity-75">Readiness: <strong class="text-warning boss-readiness">@boss.ReadinessPercentage%</strong></div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+        <div class="col-lg-5">
+            <div class="fq-glass-panel">
+                <h3 class="h6 fw-bold mb-3"><i class="bi bi-plus-lg text-warning me-1"></i>Spawn New Exam Boss (100 HP)</h3>
+                <form asp-action="CreateExamBoss" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="CourseId" value="@Model.CourseId" />
+                    <div class="mb-2">
+                        <input name="ExamTitle" class="form-control form-control-sm" placeholder="e.g. Final Exam Boss" required />
+                    </div>
+                    <div class="mb-3">
+                        <input type="datetime-local" name="ExamDate" value="@defaultExamDate" class="form-control form-control-sm" required />
+                    </div>
+                    <button type="submit" class="btn btn-sm fq-btn-accent w-100">Spawn Exam Boss</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4">
+    <!-- Add Topic Column -->
+    <div class="col-lg-4">
+        <div class="fq-card p-4">
+            <h2 class="h6 fw-bold mb-3"><i class="bi bi-folder-plus text-primary me-2"></i>Add Study Topic</h2>
+            <form asp-action="AddTopic" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="CourseId" value="@Model.CourseId" />
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Topic Name</label>
+                    <input name="TopicName" class="form-control fq-form-control" placeholder="e.g. Refactoring & Layered Design" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Notes (Optional)</label>
+                    <textarea name="Description" rows="2" class="form-control fq-form-control" placeholder="Chapters or lab focus..."></textarea>
+                </div>
+                <button type="submit" class="btn fq-btn-primary w-100 btn-sm py-2">Add Topic</button>
+            </form>
+
+            <hr class="my-4" />
+            <div class="small text-muted">
+                <div class="fw-bold text-dark mb-2">Polymorphic Quest Rewards:</div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="badge fq-quest-reading">ReadingQuest</span>
+                    <span>+15 XP &bull; -8 Boss HP</span>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="badge fq-quest-revision">RevisionQuest</span>
+                    <span>+20 XP &bull; -12 Boss HP</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="badge fq-quest-practice">PracticeQuest</span>
+                    <span>+30 XP &bull; -18 Boss HP</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Topics & Quests List -->
+    <div class="col-lg-8 d-grid gap-4 align-content-start">
+        @if (!Model.Topics.Any())
+        {
+            <div class="fq-card p-5 text-center">
+                <h3 class="h5 fw-bold">No topics yet</h3>
+                <p class="small text-muted mb-0">Add a topic on the left, then create Reading, Practice, and Revision quests under it.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var topic in Model.Topics)
+            {
+                <div class="fq-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h3 class="h5 fw-bold mb-0">@topic.TopicName</h3>
+                            @if (!string.IsNullOrWhiteSpace(topic.Description))
+                            {
+                                <div class="small text-muted">@topic.Description</div>
+                            }
+                        </div>
+                        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3">@topic.Quests.Count Quest(s)</span>
+                    </div>
+
+                    @if (topic.Quests.Any())
+                    {
+                        <div class="list-group list-group-flush mb-3">
+                            @foreach (var quest in topic.Quests.OrderBy(q => q.Status).ThenBy(q => q.DeadlineUtc))
+                            {
+                                var isDone = quest.Status == QuestStatus.Completed;
+                                var pillClass = quest.QuestTypeName switch
+                                {
+                                    "Practice" => "fq-quest-practice",
+                                    "Revision" => "fq-quest-revision",
+                                    _ => "fq-quest-reading"
+                                };
+                                <div class="list-group-item px-0 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge rounded-pill @pillClass">@quest.QuestTypeName</span>
+                                            <span class="fw-semibold @(isDone ? "text-decoration-line-through text-muted" : "")">@quest.Title</span>
+                                        </div>
+                                        <div class="small text-muted mt-1">
+                                            Due: @quest.DeadlineUtc.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")
+                                            &bull; <strong class="text-primary">+@quest.CalculateXp() XP</strong>
+                                            &bull; <strong class="text-danger">-@quest.CalculateBossDamage() Boss HP</strong>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (isDone)
+                                        {
+                                            <span class="badge bg-success rounded-pill px-3"><i class="bi bi-check-circle-fill me-1"></i>Completed</span>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="Quest" asp-action="Complete" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="questId" value="@quest.QuestId" />
+                                                <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                                <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">
+                                                    <i class="bi bi-check2 me-1"></i>Complete
+                                                </button>
+                                            </form>
+                                        }
+                                        <form asp-controller="Quest" asp-action="Delete" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="questId" value="@quest.QuestId" />
+                                            <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="Remove quest">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <!-- Add Quest Inline Form -->
+                    <form asp-controller="Quest" asp-action="Create" method="post" class="bg-light p-3 rounded-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="TopicId" value="@topic.TopicId" />
+                        <input type="hidden" name="CourseId" value="@Model.CourseId" />
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold mb-1">New Quest Title</label>
+                                <input name="Title" class="form-control form-control-sm" placeholder="e.g. Solve 5 past paper problems" required />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold mb-1">Type</label>
+                                <select name="QuestType" class="form-select form-select-sm">
+                                    <option value="Reading">Reading (+15 XP)</option>
+                                    <option value="Practice">Practice (+30 XP)</option>
+                                    <option value="Revision">Revision (+20 XP)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold mb-1">Deadline</label>
+                                <input type="datetime-local" name="Deadline" value="@defaultDeadline" class="form-control form-control-sm" required />
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-sm fq-btn-primary w-100">Add Quest</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            }
+        }
+    </div>
+</div>

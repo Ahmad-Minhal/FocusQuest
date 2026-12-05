@@ -19,6 +19,7 @@ public class QuestService : IQuestService
     private readonly IGamificationRepository _gamificationRepository;
     private readonly IAdminRepository _adminRepository;
     private readonly IBossBattleService _bossBattleService;
+    private readonly IBadgeService _badgeService;
 
     public QuestService(
         IQuestRepository questRepository,
@@ -27,7 +28,8 @@ public class QuestService : IQuestService
         IFocusSessionRepository sessionRepository,
         IGamificationRepository gamificationRepository,
         IAdminRepository adminRepository,
-        IBossBattleService bossBattleService)
+        IBossBattleService bossBattleService,
+        IBadgeService badgeService)
     {
         _questRepository = questRepository;
         _courseRepository = courseRepository;
@@ -36,6 +38,7 @@ public class QuestService : IQuestService
         _gamificationRepository = gamificationRepository;
         _adminRepository = adminRepository;
         _bossBattleService = bossBattleService;
+        _badgeService = badgeService;
     }
 
     public Task<List<StudyQuest>> GetStudentQuestsAsync(int studentId) =>
@@ -125,6 +128,7 @@ public class QuestService : IQuestService
         }
 
         await _questRepository.SaveChangesAsync();
+        await _badgeService.EvaluateAndAwardBadgesAsync(student);
 
         return new QuestCompletionResult(
             quest.QuestId,

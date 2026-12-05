@@ -1,4 +1,9 @@
 @using System.Security.Claims
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    string NavActive(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,23 +31,45 @@
                 </button>
                 <div class="collapse navbar-collapse" id="mainNavbar">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
-                        <li class="nav-item">
-                            <a class="nav-link fq-nav-link" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             if (User.IsInRole("Student"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link fq-nav-link" asp-controller="Student" asp-action="Dashboard">
+                                    <a class="nav-link fq-nav-link @NavActive("Student")" asp-controller="Student" asp-action="Dashboard">
                                         <i class="bi bi-grid-1x2-fill me-1"></i>Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fq-nav-link @NavActive("Course")" asp-controller="Course" asp-action="Index">
+                                        <i class="bi bi-journal-bookmark-fill me-1"></i>Courses
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fq-nav-link @NavActive("Focus")" asp-controller="Focus" asp-action="Index">
+                                        <i class="bi bi-stopwatch-fill me-1"></i>Focus Timer
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fq-nav-link @NavActive("Rewards")" asp-controller="Rewards" asp-action="Index">
+                                        <i class="bi bi-gift-fill me-1"></i>Rewards
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fq-nav-link @NavActive("Challenges")" asp-controller="Challenges" asp-action="Index">
+                                        <i class="bi bi-trophy-fill me-1"></i>Leaderboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fq-nav-link @NavActive("Analytics")" asp-controller="Analytics" asp-action="Index">
+                                        <i class="bi bi-bar-chart-line-fill me-1"></i>Analytics
                                     </a>
                                 </li>
                             }
                             else if (User.IsInRole("Mentor"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link fq-nav-link" asp-controller="Mentor" asp-action="Dashboard">
+                                    <a class="nav-link fq-nav-link @NavActive("Mentor")" asp-controller="Mentor" asp-action="Dashboard">
                                         <i class="bi bi-mortarboard-fill me-1"></i>Mentor Hub
                                     </a>
                                 </li>
@@ -50,15 +77,21 @@
                             else if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link fq-nav-link" asp-controller="Admin" asp-action="Dashboard">
+                                    <a class="nav-link fq-nav-link @NavActive("Admin")" asp-controller="Admin" asp-action="Dashboard">
                                         <i class="bi bi-sliders me-1"></i>Admin Console
                                     </a>
                                 </li>
                             }
                         }
-                        <li class="nav-item">
-                            <a class="nav-link fq-nav-link" asp-controller="Home" asp-action="Privacy">Rules &amp; Security</a>
-                        </li>
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fq-nav-link @NavActive("Home")" asp-controller="Home" asp-action="Index">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link fq-nav-link" asp-controller="Home" asp-action="Privacy">Rules &amp; Security</a>
+                            </li>
+                        }
                     </ul>
 
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-2">

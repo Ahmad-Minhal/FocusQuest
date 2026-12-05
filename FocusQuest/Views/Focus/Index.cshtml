@@ -1,0 +1,232 @@
+@model FocusQuest.ViewModels.FocusPageViewModel
+@{
+    ViewData["Title"] = "Focus Timer Arena";
+    var active = Model.ActiveSession;
+    var activeStartIso = active is not null ? active.StartTimeUtc.ToString("O") : "";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Pomodoro Focus Arena</h1>
+        <p class="text-muted small mb-0">
+            Server-synchronized sessions (@Model.Rules.MinSessionMinutes&ndash;@Model.Rules.MaxSessionMinutes min).
+            Complete at least @Model.Rules.MinSessionCompletionPercent% to earn XP, Coins, Streak &amp; Boss damage.
+        </p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left: Interactive Circular SVG Timer Arena -->
+    <div class="col-lg-6">
+        <div class="fq-arena text-center h-100 d-flex flex-column justify-content-center">
+            @if (active is not null)
+            {
+                <div class="mb-3">
+                    <span class="fq-hero-badge">
+                        <span class="fq-live-dot"></span>
+                        <span>SERVER-SYNCED LIVE SESSION</span>
+                    </span>
+                </div>
+
+                <div class="fq-timer-ring-wrap mb-3"
+                     id="fqActiveTimer"
+                     data-start-utc="@activeStartIso"
+                     data-planned-min="@active.PlannedDurationMinutes"
+                     data-min-percent="@Model.Rules.MinSessionCompletionPercent">
+                    <svg class="fq-timer-svg" viewBox="0 0 220 220">
+                        <defs>
+                            <linearGradient id="fqTimerGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#fbbf24" />
+                                <stop offset="100%" stop-color="#34d399" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="fq-timer-track" cx="110" cy="110" r="96"></circle>
+                        <circle id="fqTimerProgressCircle" class="fq-timer-progress" cx="110" cy="110" r="96"
+                                stroke-dasharray="603.19" stroke-dashoffset="603.19"></circle>
+                    </svg>
+                    <div class="fq-timer-center">
+                        <div id="fqTimerDigits" class="fq-timer-digits">--:--</div>
+                        <div id="fqTimerPercent" class="small opacity-75 mt-1">0% completed</div>
+                        <div id="fqTimerValidBadge" class="badge bg-warning text-dark rounded-pill mt-2">
+                            Need @Model.Rules.MinSessionCompletionPercent% to validate
+                        </div>
+                    </div>
+                </div>
+
+                @if (active.Quest is not null)
+                {
+                    <div class="small opacity-75 mb-3">
+                        <i class="bi bi-bookmark-star-fill text-warning me-1"></i>Linked Quest: <strong>@active.Quest.Title</strong>
+                    </div>
+                }
+
+                <div class="d-flex justify-content-center flex-wrap gap-2 mt-2">
+                    <form asp-action="Complete" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="sessionId" value="@active.SessionId" />
+                        <button type="submit" class="btn fq-btn-accent px-4 py-2">
+                            <i class="bi bi-check-circle-fill me-1"></i>Finish &amp; Validate
+                        </button>
+                    </form>
+                    <form asp-action="Abandon" method="post" onsubmit="return confirm('Abandon session? You will earn 0 XP and 0 coins.');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="sessionId" value="@active.SessionId" />
+                        <button type="submit" class="btn btn-outline-danger rounded-3 px-4 py-2">
+                            <i class="bi bi-x-circle me-1"></i>Abandon (0 XP)
+                        </button>
+                    </form>
+                </div>
+                <p class="small opacity-50 mt-3 mb-0">
+                    Refreshing or closing the browser cannot cheat the timer — start time is anchored on the server.
+                </p>
+            }
+            else
+            {
+                <div class="py-2">
+                    <span class="fq-hero-badge mb-3"><i class="bi bi-stopwatch-fill"></i> Ready To Focus</span>
+                    <h2 class="h4 fw-bold mb-2">Start a Validated Pomodoro Session</h2>
+                    <p class="small opacity-75 mb-4">
+                        Choose a duration between @Model.Rules.MinSessionMinutes and @Model.Rules.MaxSessionMinutes minutes and optionally link an active quest to attack its Exam Boss.
+                    </p>
+
+                    <form asp-action="Start" method="post" class="text-start fq-glass-panel">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-white">Duration (Minutes)</label>
+                            <div class="d-flex gap-2 mb-2 flex-wrap">
+                                <button type="button" class="btn btn-sm fq-btn-ghost fq-preset-min" data-min="15">15m</button>
+                                <button type="button" class="btn btn-sm fq-btn-accent fq-preset-min" data-min="25">25m Classic</button>
+                                <button type="button" class="btn btn-sm fq-btn-ghost fq-preset-min" data-min="45">45m Deep</button>
+                                <button type="button" class="btn btn-sm fq-btn-ghost fq-preset-min" data-min="60">60m Max</button>
+                            </div>
+                            <input type="number" id="fqPlannedMinutes" name="plannedMinutes" value="25" min="1" max="120"
+                                   class="form-control fq-form-control" required />
+                            <div class="small opacity-75 mt-1">Server enforces @Model.Rules.MinSessionMinutes&ndash;@Model.Rules.MaxSessionMinutes minutes (BR-06).</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold text-white">Link to Study Quest (Optional)</label>
+                            <select name="questId" class="form-select fq-form-control">
+                                <option value="">— General Focused Study —</option>
+                                @foreach (var q in Model.PendingQuests)
+                                {
+                                    <option value="@q.QuestId">[@q.QuestTypeName] @q.Title (@q.Topic?.Course?.CourseName)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn fq-btn-accent w-100 py-2 fs-6">
+                            <i class="bi bi-play-fill me-1"></i>Start Focus Session
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Right: Session History -->
+    <div class="col-lg-6">
+        <div class="fq-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Recent Focus Sessions</h2>
+            @if (!Model.History.Any())
+            {
+                <div class="text-center py-5 bg-light rounded-3">
+                    <i class="bi bi-hourglass-split fs-2 text-muted"></i>
+                    <p class="fw-semibold mt-2 mb-1">No sessions logged yet</p>
+                    <p class="small text-muted mb-0">Start your first Pomodoro session on the left to build your daily study streak.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Started</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                                <th class="text-end">XP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.History)
+                            {
+                                var statusBadge = s.Status switch
+                                {
+                                    FocusSessionStatus.CompletedValid => ("bg-success", "Valid"),
+                                    FocusSessionStatus.CompletedInvalid => ("bg-warning text-dark", "Under 80%"),
+                                    FocusSessionStatus.Abandoned => ("bg-danger", "Abandoned"),
+                                    _ => ("bg-info text-dark", "Active")
+                                };
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@s.StartTimeUtc.ToLocalTime().ToString("MMM dd, hh:mm tt")</div>
+                                        @if (s.Quest is not null)
+                                        {
+                                            <div class="text-muted" style="font-size:0.75rem;">@s.Quest.Title</div>
+                                        }
+                                    </td>
+                                    <td>@s.ActualDurationMinutes / @s.PlannedDurationMinutes min</td>
+                                    <td><span class="badge @statusBadge.Item1 rounded-pill">@statusBadge.Item2</span></td>
+                                    <td class="text-end fw-bold @(s.XpAwarded > 0 ? "text-primary" : "text-muted")">
+                                        @(s.XpAwarded > 0 ? $"+{s.XpAwarded}" : "0")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.fq-preset-min').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('fqPlannedMinutes').value = btn.dataset.min;
+                document.querySelectorAll('.fq-preset-min').forEach(b => {
+                    b.classList.remove('fq-btn-accent');
+                    b.classList.add('fq-btn-ghost');
+                });
+                btn.classList.remove('fq-btn-ghost');
+                btn.classList.add('fq-btn-accent');
+            });
+        });
+
+        const timerEl = document.getElementById('fqActiveTimer');
+        if (timerEl) {
+            const startMs = Date.parse(timerEl.dataset.startUtc);
+            const plannedSec = parseInt(timerEl.dataset.plannedMin, 10) * 60;
+            const minPercent = parseInt(timerEl.dataset.minPercent, 10);
+            const circumference = 2 * Math.PI * 96;
+            const circle = document.getElementById('fqTimerProgressCircle');
+            const digits = document.getElementById('fqTimerDigits');
+            const pctLabel = document.getElementById('fqTimerPercent');
+            const validBadge = document.getElementById('fqTimerValidBadge');
+
+            function updateTimer() {
+                const elapsedSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+                const remainingSec = Math.max(0, plannedSec - elapsedSec);
+                const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+                const secs = String(remainingSec % 60).padStart(2, '0');
+                const progressRatio = Math.min(1, elapsedSec / plannedSec);
+                const pct = Math.min(100, Math.floor(progressRatio * 100));
+
+                digits.textContent = `${mins}:${secs}`;
+                pctLabel.textContent = `${pct}% completed`;
+                circle.style.strokeDashoffset = (circumference * (1 - progressRatio)).toFixed(2);
+
+                if (pct >= minPercent) {
+                    validBadge.className = 'badge bg-success rounded-pill mt-2';
+                    validBadge.textContent = 'Eligible for XP & Streak!';
+                }
+            }
+
+            updateTimer();
+            setInterval(updateTimer, 1000);
+        }
+    </script>
+}
