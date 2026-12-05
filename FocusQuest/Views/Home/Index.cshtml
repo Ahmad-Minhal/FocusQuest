@@ -1,8 +1,157 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://docs.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="fq-hero mb-5">
+    <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-7">
+            <div class="fq-hero-badge mb-3">
+                <i class="bi bi-stars"></i>
+                <span>Rule-Driven Exam Accountability &bull; Real-Time SignalR</span>
+            </div>
+            <h1 class="display-5 fw-bold mb-3">
+                Defeat Your Exam Boss With <span class="fq-brand-accent">Real Study Proof</span>
+            </h1>
+            <p class="lead opacity-75 mb-4">
+                Focus Quest connects your university courses, topics, polymorphic study quests, and server-validated
+                Pomodoro sessions into one tamper-proof readiness score &mdash; with live Boss HP, XP leaderboards, and mentor tracking.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    if (User.IsInRole("Student"))
+                    {
+                        <a asp-controller="Student" asp-action="Dashboard" class="btn fq-btn-accent btn-lg px-4">
+                            <i class="bi bi-grid-1x2-fill me-2"></i>Open Student Dashboard
+                        </a>
+                    }
+                    else if (User.IsInRole("Mentor"))
+                    {
+                        <a asp-controller="Mentor" asp-action="Dashboard" class="btn fq-btn-accent btn-lg px-4">
+                            <i class="bi bi-mortarboard-fill me-2"></i>Open Mentor Hub
+                        </a>
+                    }
+                    else if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Admin" asp-action="Dashboard" class="btn fq-btn-accent btn-lg px-4">
+                            <i class="bi bi-sliders me-2"></i>Open Admin Console
+                        </a>
+                    }
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn fq-btn-accent btn-lg px-4">
+                        <i class="bi bi-rocket-takeoff-fill me-2"></i>Start Your Quest Free
+                    </a>
+                    <a asp-controller="Account" asp-action="Login" class="btn fq-btn-ghost btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                    </a>
+                }
+            </div>
+            <div class="d-flex flex-wrap gap-4 mt-4 pt-2 small opacity-75">
+                <span><i class="bi bi-shield-check text-warning me-1"></i>15 Server-Enforced Rules</span>
+                <span><i class="bi bi-broadcast text-warning me-1"></i>Live SignalR Boss HP</span>
+                <span><i class="bi bi-phone text-warning me-1"></i>Mobile-First UI</span>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="fq-glass-panel">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <div class="small text-uppercase opacity-75 fw-semibold">Active Exam Boss</div>
+                        <div class="h5 fw-bold mb-0"><i class="bi bi-fire text-warning me-1"></i>SEL-311 Final Exam</div>
+                    </div>
+                    <span class="badge bg-danger px-3 py-2 rounded-pill">32 / 100 HP</span>
+                </div>
+                <div class="fq-boss-bar fq-boss-bar-dark my-3">
+                    <div class="fq-boss-bar-fill" style="width: 32%;"></div>
+                </div>
+                <div class="row g-2 text-center mt-2">
+                    <div class="col-4">
+                        <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.08);">
+                            <div class="h5 fw-bold mb-0 text-warning">68%</div>
+                            <div class="small opacity-75">Ready</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.08);">
+                            <div class="h5 fw-bold mb-0 text-info">480</div>
+                            <div class="small opacity-75">Weekly XP</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.08);">
+                            <div class="h5 fw-bold mb-0" style="color: #34d399;">5 Days</div>
+                            <div class="small opacity-75">Streak</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-top border-white border-opacity-10 d-flex justify-content-between small opacity-75">
+                    <span><i class="bi bi-check2-circle text-success me-1"></i>PracticeQuest Completed</span>
+                    <span class="text-warning fw-semibold">+30 XP &bull; -18 Boss HP</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="text-center mb-4">
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">WHY FOCUS QUEST</span>
+        <h2 class="h3 fw-bold">Built Like a Game, Enforced Like an Exam System</h2>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="fq-card fq-card-hover p-4 h-100">
+                <div class="fq-stat-icon bg-primary bg-opacity-10 text-primary mb-3">
+                    <i class="bi bi-stopwatch-fill"></i>
+                </div>
+                <h3 class="h5 fw-bold">Cheat-Proof Pomodoro Timer</h3>
+                <p class="text-muted small mb-0">
+                    Start timestamps are stored on the server. Sessions must run 15&ndash;60 minutes, cannot overlap, and require at least 80% completion to earn XP or streak credit.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="fq-card fq-card-hover p-4 h-100">
+                <div class="fq-stat-icon bg-danger bg-opacity-10 text-danger mb-3">
+                    <i class="bi bi-shield-fill-exclamation"></i>
+                </div>
+                <h3 class="h5 fw-bold">Polymorphic Quests &amp; Boss HP</h3>
+                <p class="text-muted small mb-0">
+                    Split courses into Reading, Practice, and Revision quests. Each quest type deals distinct Boss damage and updates your Exam Boss bar live over SignalR.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="fq-card fq-card-hover p-4 h-100">
+                <div class="fq-stat-icon bg-success bg-opacity-10 text-success mb-3">
+                    <i class="bi bi-bar-chart-line-fill"></i>
+                </div>
+                <h3 class="h5 fw-bold">Mentor Challenges &amp; Analytics</h3>
+                <p class="text-muted small mb-0">
+                    Mentors publish timed class challenges and track readiness early, while students unlock badges, redeem coins, and view Chart.js study analytics.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="fq-card p-4 p-md-5 mb-3">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <h2 class="h4 fw-bold mb-2">Three Dedicated Role Workspaces</h2>
+            <p class="text-muted mb-0">
+                <strong>Students</strong> conquer courses and quests &bull;
+                <strong>Mentors</strong> launch class challenges and monitor readiness &bull;
+                <strong>Admins</strong> configure rule thresholds, manage rewards, and inspect audit logs.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a asp-controller="Home" asp-action="Privacy" class="btn fq-btn-primary px-4">
+                <i class="bi bi-list-check me-1"></i>Explore All 15 Rules
+            </a>
+        </div>
+    </div>
+</section>
