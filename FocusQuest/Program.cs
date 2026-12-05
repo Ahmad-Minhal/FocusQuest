@@ -1,11 +1,36 @@
+using FocusQuest.Data;
 using FocusQuest.Middleware;
+using FocusQuest.Repositories;
+using FocusQuest.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Add MVC controllers and views.
 builder.Services.AddControllersWithViews();
 
+// Configure SQLite with Entity Framework Core.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? "Data Source=focusquest.db";
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlite(connectionString));
+
+// Register Data Access Layer (Repositories) via Dependency Injection.
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ICourseRepository, CourseRepository>();
+builder.Services.AddScoped<IQuestRepository, QuestRepository>();
+builder.Services.AddScoped<IFocusSessionRepository, FocusSessionRepository>();
+builder.Services.AddScoped<IGamificationRepository, GamificationRepository>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+
 var app = builder.Build();
+
+// Apply pending EF Core migrations automatically on startup.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+}
 
 // Global exception handling middleware for friendly errors and database fault protection.
 app.UseMiddleware<ExceptionHandlingMiddleware>();
