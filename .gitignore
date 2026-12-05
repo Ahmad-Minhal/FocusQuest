@@ -5,3 +5,9 @@
 *.user
 *.cache
 *.tmp
+*.db
+*.db-shm
+*.db-wal
+appsettings.Local.json
+.env
+FocusQuest/wwwroot/uploads/
