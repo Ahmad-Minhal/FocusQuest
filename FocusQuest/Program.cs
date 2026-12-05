@@ -37,6 +37,9 @@ builder.Services.AddScoped<IBadgeService, BadgeService>();
 builder.Services.AddScoped<IRewardService, RewardService>();
 builder.Services.AddScoped<IQuestService, QuestService>();
 builder.Services.AddScoped<IFocusSessionService, FocusSessionService>();
+builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddScoped<IChallengeService, ChallengeService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 
 // Configure Cookie Authentication & Role-Based Authorization.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
