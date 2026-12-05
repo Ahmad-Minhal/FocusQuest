@@ -18,6 +18,7 @@ public class FocusSessionService : IFocusSessionService
     private readonly IGamificationRepository _gamificationRepository;
     private readonly IAdminRepository _adminRepository;
     private readonly IBossBattleService _bossBattleService;
+    private readonly IBadgeService _badgeService;
 
     public FocusSessionService(
         IFocusSessionRepository sessionRepository,
@@ -25,7 +26,8 @@ public class FocusSessionService : IFocusSessionService
         IUserRepository userRepository,
         IGamificationRepository gamificationRepository,
         IAdminRepository adminRepository,
-        IBossBattleService bossBattleService)
+        IBossBattleService bossBattleService,
+        IBadgeService badgeService)
     {
         _sessionRepository = sessionRepository;
         _questRepository = questRepository;
@@ -33,6 +35,7 @@ public class FocusSessionService : IFocusSessionService
         _gamificationRepository = gamificationRepository;
         _adminRepository = adminRepository;
         _bossBattleService = bossBattleService;
+        _badgeService = badgeService;
     }
 
     public Task<FocusSession?> GetActiveSessionAsync(int studentId) =>
@@ -132,6 +135,7 @@ public class FocusSessionService : IFocusSessionService
         }
 
         await _sessionRepository.SaveChangesAsync();
+        await _badgeService.EvaluateAndAwardBadgesAsync(student);
 
         var message = $"Focus session validated! +{creditedXp} XP earned. Current streak: {student.CurrentStreak} day(s).";
         if (bossResult is not null)
