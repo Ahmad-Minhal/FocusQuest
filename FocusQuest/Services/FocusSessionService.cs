@@ -19,6 +19,7 @@ public class FocusSessionService : IFocusSessionService
     private readonly IAdminRepository _adminRepository;
     private readonly IBossBattleService _bossBattleService;
     private readonly IBadgeService _badgeService;
+    private readonly IRealtimeNotifier _realtimeNotifier;
 
     public FocusSessionService(
         IFocusSessionRepository sessionRepository,
@@ -27,7 +28,8 @@ public class FocusSessionService : IFocusSessionService
         IGamificationRepository gamificationRepository,
         IAdminRepository adminRepository,
         IBossBattleService bossBattleService,
-        IBadgeService badgeService)
+        IBadgeService badgeService,
+        IRealtimeNotifier realtimeNotifier)
     {
         _sessionRepository = sessionRepository;
         _questRepository = questRepository;
@@ -36,6 +38,7 @@ public class FocusSessionService : IFocusSessionService
         _adminRepository = adminRepository;
         _bossBattleService = bossBattleService;
         _badgeService = badgeService;
+        _realtimeNotifier = realtimeNotifier;
     }
 
     public Task<FocusSession?> GetActiveSessionAsync(int studentId) =>
@@ -135,7 +138,32 @@ public class FocusSessionService : IFocusSessionService
         }
 
         await _sessionRepository.SaveChangesAsync();
-        await _badgeService.EvaluateAndAwardBadgesAsync(student);
+        var newlyAwardedBadges = await _badgeService.EvaluateAndAwardBadgesAsync(student);
+
+        if (bossResult is not null)
+        {
+            await _realtimeNotifier.NotifyBossHpChangedAsync(
+                student.UserId,
+                bossResult.ExamId,
+                bossResult.ExamTitle,
+                bossResult.RemainingHealth,
+                100 - bossResult.RemainingHealth,
+                bossResult.RemainingHealth == 0);
+        }
+
+        if (creditedXp > 0)
+        {
+            await _realtimeNotifier.NotifyLeaderboardUpdatedAsync(student.Name, creditedXp);
+        }
+
+        foreach (var badge in newlyAwardedBadges)
+        {
+            await _realtimeNotifier.NotifyUserToastAsync(
+                student.UserId,
+                $"Badge Unlocked: {badge.Name}",
+                badge.Description,
+                "gold");
+        }
 
         var message = $"Focus session validated! +{creditedXp} XP earned. Current streak: {student.CurrentStreak} day(s).";
         if (bossResult is not null)

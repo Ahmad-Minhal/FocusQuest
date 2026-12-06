@@ -1,4 +1,5 @@
 using FocusQuest.Data;
+using FocusQuest.Hubs;
 using FocusQuest.Middleware;
 using FocusQuest.Models;
 using FocusQuest.Repositories;
@@ -11,8 +12,9 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add MVC controllers and views.
+// Add MVC controllers, views, and SignalR real-time hubs.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSignalR();
 
 // Configure SQLite with Entity Framework Core.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -40,6 +42,9 @@ builder.Services.AddScoped<IFocusSessionService, FocusSessionService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 builder.Services.AddScoped<IChallengeService, ChallengeService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IRealtimeNotifier, RealtimeNotifier>();
+builder.Services.AddScoped<IMentorService, MentorService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 // Configure Cookie Authentication & Role-Based Authorization.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -84,5 +89,6 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapHub<FocusHub>("/hubs/focus");
 
 app.Run();
