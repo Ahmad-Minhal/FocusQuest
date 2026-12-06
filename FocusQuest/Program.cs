@@ -44,6 +44,7 @@ builder.Services.AddScoped<IChallengeService, ChallengeService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IRealtimeNotifier, RealtimeNotifier>();
 builder.Services.AddScoped<IMentorService, MentorService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 // Configure Cookie Authentication & Role-Based Authorization.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
