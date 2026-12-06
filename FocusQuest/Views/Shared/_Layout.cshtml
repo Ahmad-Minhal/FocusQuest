@@ -1,163 +1,262 @@
 @using System.Security.Claims
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
-    string NavActive(string controller) =>
-        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var layoutMode = ViewData["LayoutMode"]?.ToString() ?? string.Empty;
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var useSidebarShell = isAuthenticated && string.IsNullOrEmpty(layoutMode);
+
+    string NavActive(string controller, string? action = null)
+    {
+        var ctrlMatch = string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
+        if (action is null) return ctrlMatch ? "active" : string.Empty;
+        return ctrlMatch && string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+    }
+
+    var role = User.FindFirstValue(ClaimTypes.Role) ?? "Student";
+    var userName = User.Identity?.Name ?? "Scholar";
+    var userInitial = userName.Substring(0, 1).ToUpperInvariant();
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] — Focus Quest</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="d-flex flex-column min-vh-100 fq-body">
-    <header class="sticky-top">
-        <nav class="navbar navbar-expand-lg navbar-dark fq-navbar">
-            <div class="container">
-                <a class="navbar-brand fw-bold d-flex align-items-center gap-2 fq-brand" asp-controller="Home" asp-action="Index">
-                    <span class="fq-logo-badge"><i class="bi bi-lightning-charge-fill"></i></span>
-                    <span>Focus<span class="fq-brand-accent">Quest</span></span>
-                </a>
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
-                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="mainNavbar">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            if (User.IsInRole("Student"))
+<body class="fq-body fq-dark-mode @(layoutMode == "immersive" ? "fq-mode-immersive" : layoutMode == "auth" ? "fq-mode-auth" : useSidebarShell ? "fq-mode-app" : "fq-mode-public")">
+
+    @if (layoutMode == "immersive")
+    {
+        <canvas id="fqEmberCanvas" class="fq-ember-canvas" aria-hidden="true"></canvas>
+        <main role="main" class="w-100 position-relative" style="z-index: 2;">
+            @RenderBody()
+        </main>
+    }
+    else if (layoutMode == "auth")
+    {
+        <canvas id="fqEmberCanvas" class="fq-ember-canvas" aria-hidden="true"></canvas>
+        <main role="main" class="w-100 position-relative" style="z-index: 2;">
+            @RenderBody()
+        </main>
+    }
+    else if (useSidebarShell)
+    {
+        <!-- Ambient Rising Volcanic Embers & Interactive Spark Canvas -->
+        <canvas id="fqEmberCanvas" class="fq-ember-canvas" aria-hidden="true"></canvas>
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="fqSidebarBackdrop" class="fq-sidebar-backdrop"></div>
+
+        <div class="fq-app-viewport">
+            <div class="fq-app-frame">
+                <!-- Left Molten Obsidian Dragon Forge Sidebar -->
+                <aside id="fqSidebar" class="fq-sidebar" aria-label="Primary Workspace Navigation">
+                    <div class="fq-sidebar-top">
+                        <a class="fq-sidebar-brand" asp-controller="Home" asp-action="Index">
+                            <span class="fq-logo-badge"><i class="bi bi-fire fq-flame-anim"></i></span>
+                            <span class="fq-brand-word">Focus<span class="fq-brand-accent">Quest</span></span>
+                        </a>
+                        <button type="button" id="fqSidebarClose" class="btn btn-sm fq-icon-btn d-lg-none" aria-label="Close navigation">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="fq-sidebar-scroll">
+                        <div class="fq-sidebar-section">ARENA WORKSPACE</div>
+                        <nav class="fq-sidebar-nav">
+                            @if (User.IsInRole("Student"))
                             {
-                                <li class="nav-item">
-                                    <a class="nav-link fq-nav-link @NavActive("Student")" asp-controller="Student" asp-action="Dashboard">
-                                        <i class="bi bi-grid-1x2-fill me-1"></i>Dashboard
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link fq-nav-link @NavActive("Course")" asp-controller="Course" asp-action="Index">
-                                        <i class="bi bi-journal-bookmark-fill me-1"></i>Courses
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link fq-nav-link @NavActive("Focus")" asp-controller="Focus" asp-action="Index">
-                                        <i class="bi bi-stopwatch-fill me-1"></i>Focus Timer
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link fq-nav-link @NavActive("Rewards")" asp-controller="Rewards" asp-action="Index">
-                                        <i class="bi bi-gift-fill me-1"></i>Rewards
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link fq-nav-link @NavActive("Challenges")" asp-controller="Challenges" asp-action="Index">
-                                        <i class="bi bi-trophy-fill me-1"></i>Leaderboard
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link fq-nav-link @NavActive("Analytics")" asp-controller="Analytics" asp-action="Index">
-                                        <i class="bi bi-bar-chart-line-fill me-1"></i>Analytics
-                                    </a>
-                                </li>
+                                <a class="fq-side-link @NavActive("Student")" asp-controller="Student" asp-action="Dashboard">
+                                    <span class="fq-side-ico"><i class="bi bi-grid-1x2-fill"></i></span>
+                                    <span>Dashboard</span>
+                                </a>
+                                <a class="fq-side-link @NavActive("Course")" asp-controller="Course" asp-action="Index">
+                                    <span class="fq-side-ico"><i class="bi bi-journal-bookmark-fill"></i></span>
+                                    <span>Courses &amp; Bosses</span>
+                                </a>
+                                <a class="fq-side-link @NavActive("Focus")" asp-controller="Focus" asp-action="Index">
+                                    <span class="fq-side-ico"><i class="bi bi-stopwatch-fill"></i></span>
+                                    <span>Focus Arena</span>
+                                </a>
+                                <a class="fq-side-link @NavActive("Rewards")" asp-controller="Rewards" asp-action="Index">
+                                    <span class="fq-side-ico"><i class="bi bi-gift-fill"></i></span>
+                                    <span>Rewards &amp; Badges</span>
+                                </a>
+                                <a class="fq-side-link @NavActive("Challenges")" asp-controller="Challenges" asp-action="Index">
+                                    <span class="fq-side-ico"><i class="bi bi-trophy-fill"></i></span>
+                                    <span>Leaderboard</span>
+                                </a>
+                                <a class="fq-side-link @NavActive("Analytics")" asp-controller="Analytics" asp-action="Index">
+                                    <span class="fq-side-ico"><i class="bi bi-graph-up-arrow"></i></span>
+                                    <span>Analytics</span>
+                                </a>
                             }
                             else if (User.IsInRole("Mentor"))
                             {
-                                <li class="nav-item">
-                                    <a class="nav-link fq-nav-link @NavActive("Mentor")" asp-controller="Mentor" asp-action="Dashboard">
-                                        <i class="bi bi-mortarboard-fill me-1"></i>Mentor Hub
-                                    </a>
-                                </li>
+                                <a class="fq-side-link @NavActive("Mentor")" asp-controller="Mentor" asp-action="Dashboard">
+                                    <span class="fq-side-ico"><i class="bi bi-mortarboard-fill"></i></span>
+                                    <span>Mentor Hub</span>
+                                </a>
                             }
                             else if (User.IsInRole("Admin"))
                             {
-                                <li class="nav-item">
-                                    <a class="nav-link fq-nav-link @NavActive("Admin")" asp-controller="Admin" asp-action="Dashboard">
-                                        <i class="bi bi-sliders me-1"></i>Admin Console
-                                    </a>
-                                </li>
-                            }
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link fq-nav-link @NavActive("Home")" asp-controller="Home" asp-action="Index">Home</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link fq-nav-link" asp-controller="Home" asp-action="Privacy">Rules &amp; Security</a>
-                            </li>
-                        }
-                    </ul>
-
-                    <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            var role = User.FindFirstValue(ClaimTypes.Role) ?? "User";
-                            <li class="nav-item">
-                                <span class="fq-user-chip">
-                                    <span class="fq-user-avatar">@((User.Identity.Name ?? "U").Substring(0, 1).ToUpperInvariant())</span>
-                                    <span>@User.Identity.Name</span>
-                                    <span class="fq-role-tag">@role</span>
-                                </span>
-                            </li>
-                            <li class="nav-item">
-                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-sm fq-btn-ghost">
-                                        <i class="bi bi-box-arrow-right me-1"></i>Logout
-                                    </button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="btn btn-sm fq-btn-ghost px-3" asp-controller="Account" asp-action="Login">Sign In</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="btn btn-sm fq-btn-accent px-3" asp-controller="Account" asp-action="Register">
-                                    Start Free <i class="bi bi-arrow-right-short"></i>
+                                <a class="fq-side-link @NavActive("Admin")" asp-controller="Admin" asp-action="Dashboard">
+                                    <span class="fq-side-ico"><i class="bi bi-sliders"></i></span>
+                                    <span>Admin Console</span>
                                 </a>
-                            </li>
+                            }
+                        </nav>
+
+                        <div class="fq-sidebar-divider"></div>
+                        <div class="fq-sidebar-section">REALMS</div>
+                        <nav class="fq-sidebar-nav">
+                            <a class="fq-side-link @NavActive("Home", "Index")" asp-controller="Home" asp-action="Index">
+                                <span class="fq-side-ico"><i class="bi bi-stars"></i></span>
+                                <span>Showcase Home</span>
+                            </a>
+                            <a class="fq-side-link @NavActive("Home", "Privacy")" asp-controller="Home" asp-action="Privacy">
+                                <span class="fq-side-ico"><i class="bi bi-shield-check"></i></span>
+                                <span>15 Study Rules</span>
+                            </a>
+                        </nav>
+                    </div>
+
+                    <div class="fq-sidebar-footer">
+                        <div class="fq-forge-status mb-3">
+                            <span class="fq-ember-dot"></span>
+                            <span>Molten Arena Live</span>
+                            <i class="bi bi-fire text-warning ms-auto fq-flame-anim"></i>
+                        </div>
+
+                        <div class="fq-side-profile">
+                            <div class="fq-user-avatar">@userInitial</div>
+                            <div class="fq-side-profile-meta">
+                                <div class="fq-side-profile-name">@userName</div>
+                                <div class="fq-side-profile-role">@role Account</div>
+                            </div>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="ms-auto">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="fq-side-logout" title="Sign out" aria-label="Sign out">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Main Full-Dark Obsidian Workspace -->
+                <div class="fq-app-main">
+                    <header class="fq-topbar">
+                        <div class="d-flex align-items-center gap-3">
+                            <button type="button" id="fqSidebarOpen" class="btn btn-sm fq-glass-icon-btn d-lg-none" aria-label="Open navigation">
+                                <i class="bi bi-list fs-5"></i>
+                            </button>
+                            <div>
+                                <div class="fq-topbar-eyebrow">
+                                    <span class="fq-ember-dot me-1"></span>FOCUS QUEST &bull; @role.ToUpperInvariant() ARENA
+                                </div>
+                                <div class="fq-topbar-title">@ViewData["Title"]</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2">
+                            @if (User.IsInRole("Student"))
+                            {
+                                <a asp-controller="Focus" asp-action="Index" class="btn btn-sm fq-btn-ember-pill d-none d-sm-inline-flex align-items-center gap-2">
+                                    <i class="bi bi-play-fill"></i><span>Enter Focus</span>
+                                </a>
+                            }
+                            <a asp-controller="Home" asp-action="Privacy" class="fq-topbar-chip text-decoration-none d-none d-md-inline-flex">
+                                <i class="bi bi-shield-lock-fill text-warning"></i>
+                                <span>15 Rules Armed</span>
+                            </a>
+                        </div>
+                    </header>
+
+                    <div class="fq-app-content">
+                        @if (TempData["SuccessMessage"] is string successMsg)
+                        {
+                            <div class="alert fq-alert fq-alert-success alert-dismissible fade show mb-4 fq-reveal" role="alert">
+                                <i class="bi bi-check-circle-fill me-2"></i>@successMsg
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
                         }
-                    </ul>
+                        @if (TempData["ErrorMessage"] is string errorMsg)
+                        {
+                            <div class="alert fq-alert fq-alert-danger alert-dismissible fade show mb-4 fq-reveal" role="alert">
+                                <i class="bi bi-exclamation-octagon-fill me-2"></i>@errorMsg
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+
+                        <main role="main">
+                            @RenderBody()
+                        </main>
+
+                        <footer class="fq-app-footer mt-5 pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small">
+                            <span><strong class="text-white">FocusQuest</strong> &copy; 2026 &mdash; Rule-Driven Exam Accountability Platform</span>
+                            <span>Bahria University H-11 (SEL-311) &bull; Ahmad Minhal &amp; Ameer Hamza</span>
+                        </footer>
+                    </div>
                 </div>
             </div>
-        </nav>
-    </header>
-
-    <div class="container flex-grow-1 py-4">
-        @if (TempData["SuccessMessage"] is string successMsg)
-        {
-            <div class="alert fq-alert fq-alert-success alert-dismissible fade show" role="alert">
-                <i class="bi bi-check-circle-fill me-2"></i>@successMsg
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        }
-        @if (TempData["ErrorMessage"] is string errorMsg)
-        {
-            <div class="alert fq-alert fq-alert-danger alert-dismissible fade show" role="alert">
-                <i class="bi bi-exclamation-octagon-fill me-2"></i>@errorMsg
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        }
-
-        <main role="main">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="fq-footer border-top py-3 mt-auto">
-        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
-            <span><strong class="text-dark">FocusQuest</strong> &copy; 2026 &mdash; Rule-Driven Exam Accountability Platform</span>
-            <span>Bahria University H-11 (SEL-311) &bull; Ahmad Minhal &amp; Ameer Hamza</span>
         </div>
-    </footer>
+    }
+    else
+    {
+        <!-- Public Full-Dark Layout (Rules / Access Denied when logged out) -->
+        <canvas id="fqEmberCanvas" class="fq-ember-canvas" aria-hidden="true"></canvas>
+        <header class="sticky-top position-relative" style="z-index: 10;">
+            <nav class="navbar navbar-expand-lg navbar-dark fq-navbar">
+                <div class="container">
+                    <a class="navbar-brand fw-bold d-flex align-items-center gap-2 fq-brand" asp-controller="Home" asp-action="Index">
+                        <span class="fq-logo-badge"><i class="bi bi-fire fq-flame-anim"></i></span>
+                        <span>Focus<span class="fq-brand-accent">Quest</span></span>
+                    </a>
+                    <div class="ms-auto d-flex align-items-center gap-2">
+                        <a class="btn btn-sm fq-btn-ghost px-3" asp-controller="Home" asp-action="Index">Home</a>
+                        <a class="btn btn-sm fq-btn-ghost px-3" asp-controller="Account" asp-action="Login">Sign In</a>
+                        <a class="btn btn-sm fq-btn-ember-pill px-3" asp-controller="Account" asp-action="Register">Start Free</a>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <div class="container flex-grow-1 py-5 position-relative" style="z-index: 2;">
+            @if (TempData["SuccessMessage"] is string successMsg)
+            {
+                <div class="alert fq-alert fq-alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@successMsg
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] is string errorMsg)
+            {
+                <div class="alert fq-alert fq-alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-octagon-fill me-2"></i>@errorMsg
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <main role="main">
+                @RenderBody()
+            </main>
+        </div>
+
+        <footer class="fq-footer border-top border-white border-opacity-10 py-3 mt-auto position-relative" style="z-index: 2;">
+            <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+                <span><strong class="text-white">FocusQuest</strong> &copy; 2026 &mdash; Rule-Driven Exam Accountability Platform</span>
+                <span>Bahria University H-11 (SEL-311) &bull; Ahmad Minhal &amp; Ameer Hamza</span>
+            </div>
+        </footer>
+    }
 
     <div id="fqToastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;"></div>
 

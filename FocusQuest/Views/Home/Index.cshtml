@@ -1,157 +1,387 @@
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Rule-Driven Exam Accountability";
+    ViewData["LayoutMode"] = "immersive";
+
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var dashController = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Mentor") ? "Mentor" : "Student";
 }
 
-<section class="fq-hero mb-5">
-    <div class="row align-items-center g-4 position-relative">
-        <div class="col-lg-7">
-            <div class="fq-hero-badge mb-3">
-                <i class="bi bi-stars"></i>
-                <span>Rule-Driven Exam Accountability &bull; Real-Time SignalR</span>
-            </div>
-            <h1 class="display-5 fw-bold mb-3">
-                Defeat Your Exam Boss With <span class="fq-brand-accent">Real Study Proof</span>
-            </h1>
-            <p class="lead opacity-75 mb-4">
-                Focus Quest connects your university courses, topics, polymorphic study quests, and server-validated
-                Pomodoro sessions into one tamper-proof readiness score &mdash; with live Boss HP, XP leaderboards, and mentor tracking.
-            </p>
-            <div class="d-flex flex-wrap gap-3">
-                @if (User.Identity?.IsAuthenticated == true)
+<!-- =========================================================================
+     FULL-DARK 3-REALM COLOR-MORPHING HERO (CRIMSON / EMBERFORGE / OBSIDIAN)
+     ========================================================================= -->
+<section id="fqMorphStage" class="fq-morph-stage" data-theme="crimson">
+    <!-- Minimal Floating Top Bar -->
+    <header class="fq-morph-nav">
+        <div class="container d-flex align-items-center justify-content-between gap-3">
+            <a asp-controller="Home" asp-action="Index" class="d-inline-flex align-items-center gap-2 text-decoration-none fw-bold fs-5">
+                <span class="fq-logo-badge"><i class="bi bi-fire fq-flame-anim"></i></span>
+                <span class="fq-brand-word">Focus<span class="fq-brand-accent">Quest</span></span>
+            </a>
+
+            <nav class="d-none d-md-flex align-items-center gap-2">
+                <a href="#pillars" class="fq-morph-nav-link">Features</a>
+                <a href="#roles" class="fq-morph-nav-link">Workspaces</a>
+                <a asp-controller="Home" asp-action="Privacy" class="fq-morph-nav-link">15 Study Rules</a>
+            </nav>
+
+            <div class="d-flex align-items-center gap-2">
+                @if (isAuth)
                 {
-                    if (User.IsInRole("Student"))
-                    {
-                        <a asp-controller="Student" asp-action="Dashboard" class="btn fq-btn-accent btn-lg px-4">
-                            <i class="bi bi-grid-1x2-fill me-2"></i>Open Student Dashboard
-                        </a>
-                    }
-                    else if (User.IsInRole("Mentor"))
-                    {
-                        <a asp-controller="Mentor" asp-action="Dashboard" class="btn fq-btn-accent btn-lg px-4">
-                            <i class="bi bi-mortarboard-fill me-2"></i>Open Mentor Hub
-                        </a>
-                    }
-                    else if (User.IsInRole("Admin"))
-                    {
-                        <a asp-controller="Admin" asp-action="Dashboard" class="btn fq-btn-accent btn-lg px-4">
-                            <i class="bi bi-sliders me-2"></i>Open Admin Console
-                        </a>
-                    }
+                    <a asp-controller="@dashController" asp-action="Dashboard" class="fq-morph-cta btn-sm py-2 px-3">
+                        <i class="bi bi-grid-1x2-fill"></i><span>Open Arena</span>
+                    </a>
                 }
                 else
                 {
-                    <a asp-controller="Account" asp-action="Register" class="btn fq-btn-accent btn-lg px-4">
-                        <i class="bi bi-rocket-takeoff-fill me-2"></i>Start Your Quest Free
-                    </a>
-                    <a asp-controller="Account" asp-action="Login" class="btn fq-btn-ghost btn-lg px-4">
-                        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                    <a asp-controller="Account" asp-action="Login" class="fq-morph-ghost py-2 px-3 small">Sign In</a>
+                    <a asp-controller="Account" asp-action="Register" class="fq-morph-cta py-2 px-3 small">
+                        <span>Start Free</span><i class="bi bi-arrow-right"></i>
                     </a>
                 }
             </div>
-            <div class="d-flex flex-wrap gap-4 mt-4 pt-2 small opacity-75">
-                <span><i class="bi bi-shield-check text-warning me-1"></i>15 Server-Enforced Rules</span>
-                <span><i class="bi bi-broadcast text-warning me-1"></i>Live SignalR Boss HP</span>
-                <span><i class="bi bi-phone text-warning me-1"></i>Mobile-First UI</span>
+        </div>
+    </header>
+
+    <!-- Massive Background Watermark Typography -->
+    <div class="fq-morph-watermark" aria-hidden="true">
+        <span id="fqMorphWatermark" class="fq-morph-watermark-text">EXAM BOSS</span>
+    </div>
+
+    <!-- Center Editorial + Floating 3D Centerpiece -->
+    <div class="fq-morph-center">
+        <div class="container">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-5">
+                    <div id="fqMorphCopyBlock" class="fq-morph-copy-block">
+                        <div class="fq-morph-kicker mb-3">
+                            <span class="fq-ember-dot"></span>
+                            <span id="fqMorphKicker">LIVE BOSS BATTLE ARENA &bull; 100 HP</span>
+                        </div>
+
+                        <h1 id="fqMorphHeadline" class="fq-morph-headline mb-3">
+                            SLAY YOUR<br />EXAM BOSS
+                        </h1>
+
+                        <p id="fqMorphDesc" class="fq-morph-copy mb-4">
+                            Transform university courses into 100 HP Exam Bosses. Complete Reading, Practice, and Revision quests to deal real polymorphic damage and prove readiness.
+                        </p>
+
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            @if (isAuth)
+                            {
+                                <a asp-controller="@dashController" asp-action="Dashboard" class="fq-morph-cta">
+                                    <span>ENTER ARENA</span>
+                                    <i class="bi bi-arrow-right-circle-fill"></i>
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Account" asp-action="Register" class="fq-morph-cta">
+                                    <span>START YOUR QUEST</span>
+                                    <i class="bi bi-arrow-right-circle-fill"></i>
+                                </a>
+                                <a asp-controller="Account" asp-action="Login" class="fq-morph-ghost">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+                                </a>
+                            }
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-3 mt-4 pt-2 small" style="color: var(--morph-muted);">
+                            <span><i class="bi bi-shield-check text-warning me-1"></i>15 Server Rules</span>
+                            <span><i class="bi bi-stopwatch text-warning me-1"></i>80% Valid Timer</span>
+                            <span><i class="bi bi-award text-warning me-1"></i>3 Role Workspaces</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Floating Dark-Fantasy Visual + Live Telemetry HUD -->
+                <div class="col-lg-7 fq-morph-visual-col">
+                    <div class="fq-morph-halo"></div>
+                    <div id="fqMorphArtFrame" class="fq-morph-art-frame">
+                        <div class="fq-morph-hud-top">
+                            <i id="fqHudTopIcon" class="bi bi-fire text-warning fq-flame-anim"></i>
+                            <span id="fqHudTopText">SEL-311 FINAL BOSS &bull; 32 / 100 HP</span>
+                        </div>
+
+                        <img id="fqMorphArtImg"
+                             src="~/images/boss-dragon.jpg"
+                             alt="Focus Quest Molten Exam Boss Dragon"
+                             class="fq-morph-art-img" />
+
+                        <div class="fq-morph-hud">
+                            <div class="d-flex justify-content-between align-items-center gap-3 small fw-bold mb-1">
+                                <span id="fqHudTitle">Exam Readiness</span>
+                                <span id="fqHudBadge" class="fq-tabular text-nowrap" style="color: var(--morph-accent);">68% READY</span>
+                            </div>
+                            <div class="fq-boss-bar fq-boss-bar-dark mb-2" style="height: 8px;">
+                                <div id="fqHudBar" class="fq-shimmer-bar fq-track-fill-ember" style="width: 68%;"></div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center gap-3" style="font-size: 0.74rem; color: var(--morph-muted);">
+                                <span id="fqHudFootLeft">PracticeQuest Completed</span>
+                                <span id="fqHudFootRight" class="fw-bold text-nowrap">+30 XP &bull; -18 HP</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
+    </div>
 
-        <div class="col-lg-5">
-            <div class="fq-glass-panel">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <div>
-                        <div class="small text-uppercase opacity-75 fw-semibold">Active Exam Boss</div>
-                        <div class="h5 fw-bold mb-0"><i class="bi bi-fire text-warning me-1"></i>SEL-311 Final Exam</div>
+    <!-- Bottom Interactive 3-Card Full-Dark Switcher Dock -->
+    <div class="fq-morph-dock">
+        <div class="container">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-10">
+                    <div class="fq-morph-cards" role="tablist" aria-label="Focus Quest Dark Realms">
+                        <button type="button" class="fq-morph-switch is-active" data-slide="0" role="tab" aria-selected="true">
+                            <img src="~/images/boss-dragon.jpg" alt="Exam Boss Arena" class="fq-morph-thumb" />
+                            <div>
+                                <div class="fq-morph-switch-title">Exam Boss Arena</div>
+                                <div class="fq-morph-switch-meta">Crimson Dragon &bull; 100 HP Bosses</div>
+                            </div>
+                        </button>
+
+                        <button type="button" class="fq-morph-switch" data-slide="1" role="tab" aria-selected="false">
+                            <img src="~/images/molten-hourglass.jpg" alt="Molten Focus Hourglass" class="fq-morph-thumb" />
+                            <div>
+                                <div class="fq-morph-switch-title">Molten Focus Hourglass</div>
+                                <div class="fq-morph-switch-meta">Ember Forge &bull; 80% Validated</div>
+                            </div>
+                        </button>
+
+                        <button type="button" class="fq-morph-switch" data-slide="2" role="tab" aria-selected="false">
+                            <img src="~/images/xp-relic.jpg" alt="Obsidian XP Relics" class="fq-morph-thumb" />
+                            <div>
+                                <div class="fq-morph-switch-title">XP &amp; Scholar Relics</div>
+                                <div class="fq-morph-switch-meta">Obsidian Night &bull; Ranks &amp; Badges</div>
+                            </div>
+                        </button>
                     </div>
-                    <span class="badge bg-danger px-3 py-2 rounded-pill">32 / 100 HP</span>
                 </div>
-                <div class="fq-boss-bar fq-boss-bar-dark my-3">
-                    <div class="fq-boss-bar-fill" style="width: 32%;"></div>
-                </div>
-                <div class="row g-2 text-center mt-2">
-                    <div class="col-4">
-                        <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.08);">
-                            <div class="h5 fw-bold mb-0 text-warning">68%</div>
-                            <div class="small opacity-75">Ready</div>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.08);">
-                            <div class="h5 fw-bold mb-0 text-info">480</div>
-                            <div class="small opacity-75">Weekly XP</div>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.08);">
-                            <div class="h5 fw-bold mb-0" style="color: #34d399;">5 Days</div>
-                            <div class="small opacity-75">Streak</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="mt-3 pt-3 border-top border-white border-opacity-10 d-flex justify-content-between small opacity-75">
-                    <span><i class="bi bi-check2-circle text-success me-1"></i>PracticeQuest Completed</span>
-                    <span class="text-warning fw-semibold">+30 XP &bull; -18 Boss HP</span>
+
+                <div class="col-lg-2 d-flex align-items-center justify-content-lg-end justify-content-center gap-2">
+                    <button type="button" id="fqMorphPrev" class="fq-morph-arrow" aria-label="Previous realm">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <button type="button" id="fqMorphNext" class="fq-morph-arrow" aria-label="Next realm">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<section class="mb-5">
-    <div class="text-center mb-4">
-        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">WHY FOCUS QUEST</span>
-        <h2 class="h3 fw-bold">Built Like a Game, Enforced Like an Exam System</h2>
-    </div>
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="fq-card fq-card-hover p-4 h-100">
-                <div class="fq-stat-icon bg-primary bg-opacity-10 text-primary mb-3">
-                    <i class="bi bi-stopwatch-fill"></i>
-                </div>
-                <h3 class="h5 fw-bold">Cheat-Proof Pomodoro Timer</h3>
-                <p class="text-muted small mb-0">
-                    Start timestamps are stored on the server. Sessions must run 15&ndash;60 minutes, cannot overlap, and require at least 80% completion to earn XP or streak credit.
+<!-- =========================================================================
+     BELOW-THE-FOLD: DARK FEATURE SHOWCASE & ROLE WORKSPACES
+     ========================================================================= -->
+<section id="pillars" class="fq-landing-lower">
+    <div class="container">
+        <div class="row align-items-end justify-content-between mb-5 g-3">
+            <div class="col-lg-7">
+                <span class="badge rounded-pill px-3 py-2 mb-2" style="background: rgba(249, 115, 22, 0.16); color: #fb923c;">
+                    ENGINEERED FOR REAL ACADEMIC PROOF
+                </span>
+                <h2 class="display-6 fw-bold mb-2">Built Like a Game. Enforced Like an Exam Engine.</h2>
+                <p class="mb-0" style="color: #94a3b8;">
+                    Zero honor-system checklists. Every session, quest, XP cap, and Exam Boss HP drop is validated on the server.
                 </p>
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="fq-card fq-card-hover p-4 h-100">
-                <div class="fq-stat-icon bg-danger bg-opacity-10 text-danger mb-3">
-                    <i class="bi bi-shield-fill-exclamation"></i>
-                </div>
-                <h3 class="h5 fw-bold">Polymorphic Quests &amp; Boss HP</h3>
-                <p class="text-muted small mb-0">
-                    Split courses into Reading, Practice, and Revision quests. Each quest type deals distinct Boss damage and updates your Exam Boss bar live over SignalR.
-                </p>
+            <div class="col-lg-4 text-lg-end">
+                <a asp-controller="Home" asp-action="Privacy" class="btn fq-btn-ghost px-4 py-2">
+                    <i class="bi bi-shield-check me-2 text-warning"></i>Inspect All 15 Rules
+                </a>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="fq-card fq-card-hover p-4 h-100">
-                <div class="fq-stat-icon bg-success bg-opacity-10 text-success mb-3">
-                    <i class="bi bi-bar-chart-line-fill"></i>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="fq-dark-bento fq-spotlight">
+                    <div class="fq-stat-icon mb-3" style="background: rgba(220, 38, 38, 0.18); color: #f87171;">
+                        <i class="bi bi-shield-fill-exclamation"></i>
+                    </div>
+                    <h3 class="h5 fw-bold mb-2">Polymorphic Quests &amp; Boss HP</h3>
+                    <p class="small mb-0" style="color: #94a3b8; line-height: 1.65;">
+                        Break courses into Topics with Reading (+15 XP / -8 HP), Revision (+20 XP / -12 HP), and Practice (+30 XP / -18 HP) quests. Boss HP stays strictly 0&ndash;100 with a one-time defeat bonus.
+                    </p>
                 </div>
-                <h3 class="h5 fw-bold">Mentor Challenges &amp; Analytics</h3>
-                <p class="text-muted small mb-0">
-                    Mentors publish timed class challenges and track readiness early, while students unlock badges, redeem coins, and view Chart.js study analytics.
-                </p>
+            </div>
+
+            <div class="col-md-4">
+                <div class="fq-dark-bento fq-spotlight">
+                    <div class="fq-stat-icon mb-3" style="background: rgba(249, 115, 22, 0.18); color: #fb923c;">
+                        <i class="bi bi-stopwatch-fill"></i>
+                    </div>
+                    <h3 class="h5 fw-bold mb-2">Cheat-Proof Pomodoro Arena</h3>
+                    <p class="small mb-0" style="color: #94a3b8; line-height: 1.65;">
+                        Start timestamps live on the server. Refreshing cannot skip time. Sessions enforce 15&ndash;60 min bounds, block overlap, and demand &ge;80% completion for XP, coins, and streak credit.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="fq-dark-bento fq-spotlight">
+                    <div class="fq-stat-icon mb-3" style="background: rgba(245, 158, 11, 0.18); color: #fbbf24;">
+                        <i class="bi bi-bar-chart-line-fill"></i>
+                    </div>
+                    <h3 class="h5 fw-bold mb-2">Molten Analytics &amp; Dragon Vault</h3>
+                    <p class="small mb-0" style="color: #94a3b8; line-height: 1.65;">
+                        Track 7-day study velocity waves, unlock 5 deduplicated HashSet achievement badges, spend study coins in the Dragon Vault, and claim #1 on the Champions Leaderboard.
+                    </p>
+                </div>
             </div>
         </div>
+
+        <div id="roles" class="fq-dark-bento p-4 p-lg-5" style="background: linear-gradient(135deg, rgba(185,28,28,0.22), rgba(234,88,12,0.14), rgba(19,21,30,0.92)); border-color: rgba(249,115,22,0.3);">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <div class="small fw-bold text-uppercase mb-2" style="color: #fbbf24; letter-spacing: 0.08em;">
+                        ROLE-BASED ARCHITECTURE (RBAC)
+                    </div>
+                    <h3 class="h3 fw-bold mb-2">Three Dedicated Workspaces, One Unified System</h3>
+                    <p class="mb-0" style="color: #cbd5e1;">
+                        <strong>Students</strong> conquer Exam Bosses &amp; Pomodoro sessions &bull;
+                        <strong>Mentors</strong> publish timed class challenges &amp; monitor readiness &bull;
+                        <strong>Admins</strong> configure live XP caps, timer bounds &amp; audit logs.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a asp-controller="Account" asp-action="Register" class="btn fq-btn-ember px-4 py-3">
+                        <i class="bi bi-fire me-2"></i>Create Your Free Account
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-5 pt-4 border-top border-white border-opacity-10 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small" style="color: #64748b;">
+            <span><strong class="text-white">FocusQuest</strong> &copy; 2026 &mdash; Rule-Driven Study Accountability &amp; Exam Preparation</span>
+            <span>Bahria University H-11 (SEL-311) &bull; Ahmad Minhal &amp; Ameer Hamza</span>
+        </footer>
     </div>
 </section>
 
-<section class="fq-card p-4 p-md-5 mb-3">
-    <div class="row align-items-center g-4">
-        <div class="col-lg-8">
-            <h2 class="h4 fw-bold mb-2">Three Dedicated Role Workspaces</h2>
-            <p class="text-muted mb-0">
-                <strong>Students</strong> conquer courses and quests &bull;
-                <strong>Mentors</strong> launch class challenges and monitor readiness &bull;
-                <strong>Admins</strong> configure rule thresholds, manage rewards, and inspect audit logs.
-            </p>
-        </div>
-        <div class="col-lg-4 text-lg-end">
-            <a asp-controller="Home" asp-action="Privacy" class="btn fq-btn-primary px-4">
-                <i class="bi bi-list-check me-1"></i>Explore All 15 Rules
-            </a>
-        </div>
-    </div>
-</section>
+@section Scripts {
+    <script>
+        (function () {
+            const slides = [
+                {
+                    theme: "crimson",
+                    watermark: "EXAM BOSS",
+                    kicker: "LIVE BOSS BATTLE ARENA • 100 HP",
+                    headline: "SLAY YOUR<br />EXAM BOSS",
+                    desc: "Transform university courses into 100 HP Exam Bosses. Complete Reading, Practice, and Revision quests to deal real polymorphic damage and prove readiness.",
+                    img: "@Url.Content("~/images/boss-dragon.jpg")",
+                    imgAlt: "Molten Exam Boss Dragon",
+                    hudTopIcon: "bi bi-fire text-warning fq-flame-anim",
+                    hudTopText: "SEL-311 FINAL BOSS • 32 / 100 HP",
+                    hudTitle: "Exam Readiness",
+                    hudBadge: "68% READY",
+                    hudWidth: "68%",
+                    hudFootLeft: "PracticeQuest Completed",
+                    hudFootRight: "+30 XP • -18 HP"
+                },
+                {
+                    theme: "emberforge",
+                    watermark: "DEEP FOCUS",
+                    kicker: "SERVER-SYNCED HOURGLASS • 80% RULE",
+                    headline: "LOCK IN &amp;<br />PROVE FOCUS",
+                    desc: "Cheat-proof 15–60 minute Pomodoro sessions forged on server timestamps. No overlapping timers, no fake checkboxes — only verified study progress.",
+                    img: "@Url.Content("~/images/molten-hourglass.jpg")",
+                    imgAlt: "Molten Obsidian Arcane Focus Hourglass",
+                    hudTopIcon: "bi bi-hourglass-split text-warning",
+                    hudTopText: "LIVE POMODORO • 25:00 SERVER SYNC",
+                    hudTitle: "Validation Threshold",
+                    hudBadge: "84% VALID",
+                    hudWidth: "84%",
+                    hudFootLeft: "Minimum 80% Required (BR-07)",
+                    hudFootRight: "+1 Streak Day"
+                },
+                {
+                    theme: "obsidian",
+                    watermark: "LEVEL UP",
+                    kicker: "GAMIFIED ACCOUNTABILITY • LIVE RANKS",
+                    headline: "EARN XP,<br />OWN RANK #1",
+                    desc: "Earn capped daily XP, unlock 5 deduplicated achievement badges, spend study coins in the Dragon Vault, and conquer Mentor class challenges.",
+                    img: "@Url.Content("~/images/xp-relic.jpg")",
+                    imgAlt: "Obsidian Scholar XP Relic Shield",
+                    hudTopIcon: "bi bi-trophy-fill text-warning",
+                    hudTopText: "WEEKLY LEADERBOARD • RANK #1",
+                    hudTitle: "Level 6 Scholar",
+                    hudBadge: "480 WEEKLY XP",
+                    hudWidth: "82%",
+                    hudFootLeft: "5-Day Unbroken Streak",
+                    hudFootRight: "5 / 5 Badges"
+                }
+            ];
+
+            let current = 0;
+            const stage = document.getElementById("fqMorphStage");
+            const watermark = document.getElementById("fqMorphWatermark");
+            const copyBlock = document.getElementById("fqMorphCopyBlock");
+            const artFrame = document.getElementById("fqMorphArtFrame");
+            const artImg = document.getElementById("fqMorphArtImg");
+            const kicker = document.getElementById("fqMorphKicker");
+            const headline = document.getElementById("fqMorphHeadline");
+            const desc = document.getElementById("fqMorphDesc");
+            const hudTopIcon = document.getElementById("fqHudTopIcon");
+            const hudTopText = document.getElementById("fqHudTopText");
+            const hudTitle = document.getElementById("fqHudTitle");
+            const hudBadge = document.getElementById("fqHudBadge");
+            const hudBar = document.getElementById("fqHudBar");
+            const hudFootLeft = document.getElementById("fqHudFootLeft");
+            const hudFootRight = document.getElementById("fqHudFootRight");
+            const buttons = document.querySelectorAll(".fq-morph-switch");
+
+            function activateSlide(index) {
+                const nextIdx = (index + slides.length) % slides.length;
+                if (nextIdx === current && stage.dataset.theme === slides[nextIdx].theme) return;
+                current = nextIdx;
+                const s = slides[current];
+
+                watermark.classList.add("is-switching");
+                copyBlock.classList.add("is-switching");
+                artFrame.classList.add("is-switching");
+
+                buttons.forEach((btn, idx) => {
+                    const active = idx === current;
+                    btn.classList.toggle("is-active", active);
+                    btn.setAttribute("aria-selected", active ? "true" : "false");
+                });
+
+                stage.dataset.theme = s.theme;
+
+                setTimeout(() => {
+                    watermark.textContent = s.watermark;
+                    kicker.textContent = s.kicker;
+                    headline.innerHTML = s.headline;
+                    desc.textContent = s.desc;
+                    artImg.src = s.img;
+                    artImg.alt = s.imgAlt;
+                    hudTopIcon.className = s.hudTopIcon;
+                    hudTopText.textContent = s.hudTopText;
+                    hudTitle.textContent = s.hudTitle;
+                    hudBadge.textContent = s.hudBadge;
+                    hudBar.style.width = s.hudWidth;
+                    hudFootLeft.textContent = s.hudFootLeft;
+                    hudFootRight.textContent = s.hudFootRight;
+
+                    watermark.classList.remove("is-switching");
+                    copyBlock.classList.remove("is-switching");
+                    artFrame.classList.remove("is-switching");
+                }, 220);
+            }
+
+            buttons.forEach(btn => {
+                btn.addEventListener("click", () => activateSlide(parseInt(btn.dataset.slide, 10)));
+            });
+
+            document.getElementById("fqMorphPrev")?.addEventListener("click", () => activateSlide(current - 1));
+            document.getElementById("fqMorphNext")?.addEventListener("click", () => activateSlide(current + 1));
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "ArrowRight") activateSlide(current + 1);
+                if (e.key === "ArrowLeft") activateSlide(current - 1);
+            });
+        })();
+    </script>
+}

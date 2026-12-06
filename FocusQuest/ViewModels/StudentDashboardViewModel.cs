@@ -16,6 +16,9 @@ public class StudentDashboardViewModel
     public List<Notification> Notifications { get; set; } = new();
     public List<Announcement> Announcements { get; set; } = new();
     public List<LeaderboardEntry> TopLeaderboard { get; set; } = new();
+    public Dictionary<string, int> DailyStudyMinutes { get; set; } = new();
+    public int TotalValidMinutesLast7Days { get; set; }
+    public int AverageBossReadiness { get; set; }
 }
 
 public class ChallengesLeaderboardViewModel

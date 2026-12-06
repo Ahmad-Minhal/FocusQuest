@@ -1,20 +1,36 @@
 @model FocusQuest.ViewModels.ChallengesLeaderboardViewModel
 @{
-    ViewData["Title"] = "Leaderboard & Challenges";
+    ViewData["Title"] = "Champions Leaderboard";
     var topThree = Model.WeeklyLeaderboard.Take(3).ToList();
 }
 
-<div class="mb-4">
-    <h1 class="h3 fw-bold mb-1">Weekly Leaderboard &amp; Class Challenges</h1>
-    <p class="text-muted small mb-0">Rankings update from validated quests and Pomodoro focus sessions earned over the last 7 days.</p>
-</div>
+<!-- Cinematic Volcanic Champions Colosseum Banner -->
+<section class="fq-dragon-hero-card mb-4 fq-reveal" style="--d: 40ms;">
+    <img src="~/images/champion-throne.jpg" alt="Molten Dragon Champions Trophy" class="fq-dragon-hero-img fq-hero-art-full" style="object-position: right 24%;" />
+    <div class="fq-dragon-hero-scrim"></div>
+    <div class="fq-dragon-hero-body">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <div class="fq-hero-badge mb-3">
+                    <i class="bi bi-trophy-fill fq-flame-anim"></i>
+                    <span>CHAMPIONS COLOSSEUM &bull; 7-DAY VERIFIED RANKINGS</span>
+                </div>
+                <h1 class="h2 fw-bold mb-2">Weekly Leaderboard &amp; Class Challenges</h1>
+                <p class="small mb-0" style="color: rgba(248, 250, 252, 0.78); max-width: 540px;">
+                    Only XP forged from real completed quests and validated Pomodoro focus sessions over the last 7 days determines who claims the Dragon Cup.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
 
-<!-- Top 3 Podium -->
+<!-- Top 3 Dark Molten Podium -->
 @if (topThree.Any())
 {
     <section class="row g-3 mb-4">
-        @foreach (var entry in topThree)
+        @for (var i = 0; i < topThree.Count; i++)
         {
+            var entry = topThree[i];
             var podiumClass = entry.Rank switch
             {
                 1 => "fq-podium-1",
@@ -24,15 +40,17 @@
             var medal = entry.Rank switch
             {
                 1 => "text-warning",
-                2 => "text-secondary",
+                2 => "text-light",
                 _ => "text-danger"
             };
-            <div class="col-md-4">
-                <div class="fq-card @podiumClass p-4 text-center h-100">
-                    <i class="bi bi-trophy-fill fs-2 @medal"></i>
-                    <div class="small text-muted fw-bold mt-1">RANK #@entry.Rank</div>
+            <div class="col-md-4 fq-reveal" style="--d: @(90 + i * 60)ms;">
+                <div class="fq-card fq-tilt @podiumClass p-4 text-center h-100">
+                    <i class="bi bi-trophy-fill fs-2 @medal @(entry.Rank == 1 ? "fq-flame-anim" : "")"></i>
+                    <div class="small text-muted fw-bold mt-2">RANK #@entry.Rank</div>
                     <h2 class="h5 fw-bold mt-1 mb-1">@entry.Name</h2>
-                    <div class="h3 fw-bold text-primary mb-1">@entry.WeeklyXp <span class="fs-6 fw-normal text-muted">Weekly XP</span></div>
+                    <div class="h3 fw-bold text-warning mb-1 fq-tabular">
+                        <span data-countup="@entry.WeeklyXp">@entry.WeeklyXp</span> <span class="fs-6 fw-normal text-muted">Weekly XP</span>
+                    </div>
                     <div class="small text-muted">Level @entry.Level &bull; @entry.Streak-day streak &bull; @entry.TotalXp total XP</div>
                 </div>
             </div>
@@ -42,12 +60,14 @@
 
 <div class="row g-4">
     <!-- Full Weekly Rankings -->
-    <div class="col-lg-6">
-        <div class="fq-card p-4 h-100">
-            <h2 class="h5 fw-bold mb-3"><i class="bi bi-list-ol text-primary me-2"></i>Weekly Rankings</h2>
+    <div class="col-lg-6 fq-reveal" style="--d: 240ms;">
+        <div class="fq-card fq-spotlight p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-list-ol text-warning me-2"></i>Weekly Rankings</h2>
             @if (!Model.WeeklyLeaderboard.Any())
             {
-                <p class="small text-muted mb-0">No students ranked yet. Complete your first quest or focus session to take #1!</p>
+                <div class="fq-subsurface p-4 text-center">
+                    <p class="small text-muted mb-0">No scholars ranked yet. Complete your first quest or focus session to take #1!</p>
+                </div>
             }
             else
             {
@@ -56,7 +76,7 @@
                         <thead class="table-light">
                             <tr>
                                 <th>Rank</th>
-                                <th>Student</th>
+                                <th>Scholar</th>
                                 <th>Streak</th>
                                 <th class="text-end">Weekly XP</th>
                             </tr>
@@ -66,10 +86,10 @@
                             {
                                 var isMe = row.StudentId == Model.CurrentStudentId;
                                 <tr class="@(isMe ? "table-warning fw-semibold" : "")">
-                                    <td><span class="badge bg-dark rounded-pill">#@row.Rank</span></td>
+                                    <td><span class="badge @(row.Rank == 1 ? "bg-warning text-dark" : "bg-secondary") rounded-pill">#@row.Rank</span></td>
                                     <td>@row.Name @(isMe ? "(You)" : "")</td>
-                                    <td>@row.Streak d</td>
-                                    <td class="text-end fw-bold text-primary">@row.WeeklyXp XP</td>
+                                    <td class="fq-tabular">@row.Streak d</td>
+                                    <td class="text-end fw-bold text-warning fq-tabular">@row.WeeklyXp XP</td>
                                 </tr>
                             }
                         </tbody>
@@ -80,14 +100,15 @@
     </div>
 
     <!-- Mentor Challenges -->
-    <div class="col-lg-6">
-        <div class="fq-card p-4 h-100">
+    <div class="col-lg-6 fq-reveal" style="--d: 300ms;">
+        <div class="fq-card fq-spotlight p-4 h-100">
             <h2 class="h5 fw-bold mb-3"><i class="bi bi-flag-fill text-danger me-2"></i>Mentor Study Challenges</h2>
             @if (!Model.Challenges.Any())
             {
-                <div class="text-center py-4 bg-light rounded-3">
-                    <p class="fw-semibold mb-1">No challenges published yet</p>
-                    <p class="small text-muted mb-0">When a Mentor publishes a study challenge, you can join before its deadline and track your XP progress here.</p>
+                <div class="fq-subsurface text-center py-5 px-3">
+                    <i class="bi bi-flag fs-2 text-warning"></i>
+                    <p class="fw-semibold mt-2 mb-1">No challenges published yet</p>
+                    <p class="small text-muted mb-0">When a Mentor launches a timed study challenge, you can enlist before its deadline and track live XP progress here.</p>
                 </div>
             }
             else
@@ -101,7 +122,7 @@
                             ? Math.Min(100, (int)Math.Round(myMembership.ProgressXp * 100.0 / ch.TargetXp))
                             : 0;
 
-                        <div class="p-3 rounded-4 border bg-light">
+                        <div class="fq-subsurface p-3">
                             <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
                                 <div>
                                     <div class="fw-bold">@ch.Title</div>
@@ -120,10 +141,10 @@
                             {
                                 <div class="d-flex justify-content-between small mb-1">
                                     <span class="fw-semibold text-success">Joined</span>
-                                    <span>@myMembership.ProgressXp / @ch.TargetXp XP (@pct%)</span>
+                                    <span class="fq-tabular">@myMembership.ProgressXp / @ch.TargetXp XP (@pct%)</span>
                                 </div>
-                                <div class="progress" style="height: 8px;">
-                                    <div class="progress-bar bg-success" style="width: @pct%"></div>
+                                <div class="fq-track-bar" style="height: 8px;">
+                                    <div class="fq-shimmer-bar fq-track-fill-emerald" style="width: 0%;" data-target-width="@pct%"></div>
                                 </div>
                             }
                             else if (!expired)
@@ -131,7 +152,7 @@
                                 <form asp-action="Join" method="post" class="mt-2">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="challengeId" value="@ch.ChallengeId" />
-                                    <button type="submit" class="btn btn-sm fq-btn-primary rounded-pill px-3">Join Challenge</button>
+                                    <button type="submit" class="btn btn-sm fq-btn-ember-pill px-3">Join Challenge</button>
                                 </form>
                             }
                         </div>

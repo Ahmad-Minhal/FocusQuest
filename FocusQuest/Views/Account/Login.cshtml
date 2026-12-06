@@ -1,49 +1,98 @@
 @model FocusQuest.ViewModels.LoginViewModel
 @{
     ViewData["Title"] = "Sign In";
+    ViewData["LayoutMode"] = "auth";
 }
 
-<div class="fq-auth-shell row g-0">
-    <div class="col-md-5 fq-auth-aside d-none d-md-flex flex-column justify-content-between">
-        <div>
-            <span class="fq-hero-badge mb-3"><i class="bi bi-shield-lock-fill"></i> Secure Sign-In</span>
-            <h2 class="h3 fw-bold mb-3">Resume Your Exam Battle</h2>
-            <p class="small opacity-75">
-                Your courses, active Exam Boss HP, focus streaks, and earned badges are waiting right where you left them.
+<section class="fq-dragon-auth">
+    <!-- Left Full-Bleed Molten Exam Boss Dragon Stage -->
+    <div class="fq-dragon-stage">
+        <img src="~/images/boss-dragon.jpg" alt="Focus Quest Molten Exam Boss Dragon" class="fq-dragon-bg" />
+
+        <div class="fq-dragon-brand d-flex align-items-center justify-content-between">
+            <a asp-controller="Home" asp-action="Index" class="d-inline-flex align-items-center gap-2 text-decoration-none text-white fw-bold fs-5">
+                <span class="fq-logo-badge"><i class="bi bi-lightning-charge-fill"></i></span>
+                <span class="fq-brand-word">Focus<span class="fq-brand-accent">Quest</span></span>
+            </a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-sm fq-btn-ghost d-lg-none">
+                <i class="bi bi-arrow-left me-1"></i>Home
+            </a>
+        </div>
+
+        <div class="fq-dragon-caption d-none d-lg-block" style="max-width: 440px;">
+            <span class="fq-hero-badge mb-3"><i class="bi bi-fire"></i> Exam Boss Arena</span>
+            <h2 class="h3 fw-bold text-white mb-2">Every Valid Focus Session Weakens The Beast.</h2>
+            <p class="small mb-0" style="color: rgba(255,255,255,0.72);">
+                Sign in to resume your courses, track live Boss HP, maintain your study streak, and climb the weekly leaderboard.
             </p>
         </div>
-        <div class="small opacity-75 pt-3 border-top border-white border-opacity-10">
-            <i class="bi bi-lock-fill text-warning me-1"></i>Protected with salted PBKDF2 hashing &amp; 5-attempt brute-force lockout.
+    </div>
+
+    <!-- Right Dark Charcoal Login Panel -->
+    <div class="fq-dragon-panel">
+        <div class="d-none d-lg-flex justify-content-end position-absolute top-0 end-0 p-4">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-sm fq-btn-ghost px-3">
+                <i class="bi bi-arrow-left me-1"></i>Back to Home
+            </a>
+        </div>
+
+        <div class="fq-dragon-form-box">
+            <h1 class="fq-dragon-title">Welcome &#x1F44B;</h1>
+            <p class="fq-dragon-subtitle">Please enter your email and password</p>
+
+            @if (TempData["SuccessMessage"] is string successMsg)
+            {
+                <div class="alert fq-alert fq-alert-success py-2 small mb-3" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@successMsg
+                </div>
+            }
+            @if (TempData["ErrorMessage"] is string errorMsg)
+            {
+                <div class="alert fq-alert fq-alert-danger py-2 small mb-3" role="alert">
+                    <i class="bi bi-exclamation-octagon-fill me-2"></i>@errorMsg
+                </div>
+            }
+
+            <form asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="alert fq-alert fq-alert-danger py-2 small mb-3" role="alert"></div>
+
+                <div class="fq-dragon-field">
+                    <i class="bi bi-at fq-dragon-field-ico"></i>
+                    <input asp-for="Email" class="fq-dragon-input" placeholder="Email" autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger small d-block mt-1"></span>
+                </div>
+
+                <div class="fq-dragon-field mb-4">
+                    <i class="bi bi-lock fq-dragon-field-ico"></i>
+                    <input asp-for="Password" class="fq-dragon-input" placeholder="Password" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger small d-block mt-1"></span>
+                </div>
+
+                <button type="submit" class="btn fq-btn-ember w-100">
+                    Login
+                </button>
+            </form>
+
+            <div class="text-center mt-3">
+                <a asp-controller="Home" asp-action="Privacy" class="small text-decoration-none" style="color: #9ca3af;">
+                    Security &amp; 5-Attempt Lockout Policy
+                </a>
+            </div>
+
+            <div class="fq-dragon-divider">Protected Workspace</div>
+
+            <div class="fq-dragon-trust mb-4">
+                <span class="fq-dragon-trust-pill"><i class="bi bi-shield-lock-fill text-warning"></i>PBKDF2 Salted</span>
+                <span class="fq-dragon-trust-pill"><i class="bi bi-stopwatch-fill text-info"></i>15m Lockout</span>
+                <span class="fq-dragon-trust-pill"><i class="bi bi-people-fill text-success"></i>RBAC</span>
+            </div>
+
+            <p class="text-center small mb-0" style="color: #9ca3af;">
+                Don't have an account?
+                <a asp-action="Register" class="fq-dragon-link ms-1">Register now!</a>
+            </p>
         </div>
     </div>
-    <div class="col-md-7 p-4 p-md-5">
-        <h1 class="h4 fw-bold mb-1">Welcome Back</h1>
-        <p class="text-muted small mb-4">Sign in with your Focus Quest account credentials</p>
-
-        <form asp-action="Login" method="post">
-            @Html.AntiForgeryToken()
-            <input type="hidden" asp-for="ReturnUrl" />
-            <div asp-validation-summary="ModelOnly" class="alert fq-alert fq-alert-danger py-2 small" role="alert"></div>
-
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label fw-semibold small">Email Address</label>
-                <input asp-for="Email" class="form-control fq-form-control" placeholder="student@university.edu" autocomplete="email" />
-                <span asp-validation-for="Email" class="text-danger small"></span>
-            </div>
-
-            <div class="mb-4">
-                <label asp-for="Password" class="form-label fw-semibold small">Password</label>
-                <input asp-for="Password" class="form-control fq-form-control" autocomplete="current-password" />
-                <span asp-validation-for="Password" class="text-danger small"></span>
-            </div>
-
-            <button type="submit" class="btn fq-btn-primary w-100 py-2">
-                <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
-            </button>
-        </form>
-
-        <p class="mt-4 mb-0 text-center small text-muted">
-            New to Focus Quest? <a asp-action="Register" class="fw-bold text-decoration-none">Create an account</a>
-        </p>
-    </div>
-</div>
+</section>

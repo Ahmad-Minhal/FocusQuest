@@ -1,20 +1,35 @@
 @model FocusQuest.ViewModels.CoursesPageViewModel
 @{
-    ViewData["Title"] = "My Courses";
+    ViewData["Title"] = "Courses & Bosses";
+    var totalTopics = Model.Courses.Sum(c => c.Topics.Count);
+    var totalBosses = Model.Courses.Sum(c => c.ExamBosses.Count);
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <div>
-        <h1 class="h3 fw-bold mb-1">Courses &amp; Exam Preparation</h1>
-        <p class="text-muted small mb-0">Organize your university subjects into topics, polymorphic quests, and Exam Bosses.</p>
+<!-- Cinematic Arcane Citadel Hero Banner -->
+<section class="fq-dragon-hero-card mb-4 fq-reveal" style="--d: 40ms;">
+    <img src="~/images/dragon-citadel.jpg" alt="Obsidian Arcane Study Citadel" class="fq-dragon-hero-img fq-hero-art-full" />
+    <div class="fq-dragon-hero-scrim"></div>
+    <div class="fq-dragon-hero-body">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <div class="fq-hero-badge mb-3">
+                    <i class="bi bi-journal-bookmark-fill"></i>
+                    <span>OBSIDIAN STUDY CITADEL &bull; @Model.Courses.Count COURSE(S) &bull; @totalBosses BOSS(ES)</span>
+                </div>
+                <h1 class="h2 fw-bold mb-2">Courses, Topics &amp; Exam Bosses</h1>
+                <p class="small mb-0" style="color: rgba(248, 250, 252, 0.78); max-width: 540px;">
+                    Forge each university course into topics and polymorphic Reading, Revision, and Practice quests. Every completed quest strikes your 100 HP Exam Boss live.
+                </p>
+            </div>
+        </div>
     </div>
-</div>
+</section>
 
 <div class="row g-4">
     <!-- Add Course Form -->
-    <div class="col-lg-4">
-        <div class="fq-card p-4">
-            <h2 class="h5 fw-bold mb-3"><i class="bi bi-plus-circle-fill text-primary me-2"></i>Add New Course</h2>
+    <div class="col-lg-4 fq-reveal" style="--d: 100ms;">
+        <div class="fq-card fq-spotlight p-4">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-plus-circle-fill text-warning me-2"></i>Forge New Course</h2>
             <form asp-action="Create" method="post">
                 @Html.AntiForgeryToken()
                 <div class="mb-3">
@@ -26,23 +41,23 @@
                     <label class="form-label small fw-semibold">Description</label>
                     <textarea name="Description" rows="3" class="form-control fq-form-control" placeholder="Core topics, lab goals, or instructor notes..."></textarea>
                 </div>
-                <button type="submit" class="btn fq-btn-primary w-100 py-2">
-                    <i class="bi bi-journal-plus me-1"></i>Create Course
+                <button type="submit" class="btn fq-btn-ember w-100 py-2">
+                    <i class="bi bi-fire me-1"></i>Create Course
                 </button>
             </form>
         </div>
     </div>
 
     <!-- Courses Grid -->
-    <div class="col-lg-8">
+    <div class="col-lg-8 fq-reveal" style="--d: 160ms;">
         @if (!Model.Courses.Any())
         {
             <div class="fq-card p-5 text-center">
-                <div class="fq-stat-icon bg-primary bg-opacity-10 text-primary mb-3 mx-auto">
+                <div class="fq-stat-icon mb-3 mx-auto" style="background: rgba(249,115,22,0.16); color: #fb923c;">
                     <i class="bi bi-journal-bookmark"></i>
                 </div>
-                <h2 class="h5 fw-bold">No courses created yet</h2>
-                <p class="text-muted small mb-0">Add your first course on the left to start building study topics, quests, and an Exam Boss!</p>
+                <h2 class="h5 fw-bold">No courses forged yet</h2>
+                <p class="text-muted small mb-0">Add your first course on the left to unlock Topics, Quests, and 100 HP Exam Bosses.</p>
             </div>
         }
         else
@@ -55,7 +70,7 @@
                     var activeBoss = course.ExamBosses.OrderBy(b => b.ExamDateUtc).FirstOrDefault();
 
                     <div class="col-md-6">
-                        <div class="fq-card fq-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                        <div class="fq-card fq-card-hover fq-tilt p-4 h-100 d-flex flex-column justify-content-between">
                             <div>
                                 <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                                     <h3 class="h5 fw-bold mb-0">@course.CourseName</h3>
@@ -71,31 +86,30 @@
                                     @(string.IsNullOrWhiteSpace(course.Description) ? "No description added." : course.Description)
                                 </p>
                                 <div class="d-flex flex-wrap gap-2 mb-3">
-                                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3">
-                                        @course.Topics.Count Topic(s)
-                                    </span>
-                                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3">
+                                    <span class="fq-dkpi-chip">@course.Topics.Count Topic(s)</span>
+                                    <span class="badge bg-success bg-opacity-25 text-success rounded-pill px-3 py-1">
                                         @completedCount / @allQuests.Count Quests Done
                                     </span>
                                 </div>
 
                                 @if (activeBoss is not null)
                                 {
-                                    <div class="p-2 rounded-3 bg-light mb-3">
+                                    <div class="fq-subsurface p-3 mb-3">
                                         <div class="d-flex justify-content-between small mb-1">
                                             <span class="fw-semibold">@activeBoss.ExamTitle</span>
-                                            <span class="text-danger fw-bold">@activeBoss.BossHealth HP</span>
+                                            <span class="text-danger fw-bold fq-tabular">@(activeBoss.IsDefeated ? "SLAIN" : $"{activeBoss.BossHealth} HP")</span>
                                         </div>
-                                        <div class="fq-boss-bar" style="height: 10px;">
-                                            <div class="fq-boss-bar-fill @(activeBoss.IsDefeated ? "fq-boss-bar-defeated" : "")"
-                                                 style="width: @(activeBoss.IsDefeated ? 100 : activeBoss.BossHealth)%;"></div>
+                                        <div class="fq-track-bar" style="height: 9px;">
+                                            <div class="fq-shimmer-bar @(activeBoss.IsDefeated ? "fq-track-fill-emerald" : "fq-track-fill-ember")"
+                                                 style="width: 0%;"
+                                                 data-target-width="@(activeBoss.IsDefeated ? 100 : activeBoss.BossHealth)%"></div>
                                         </div>
                                     </div>
                                 }
                             </div>
 
                             <a asp-action="Details" asp-route-id="@course.CourseId" class="btn fq-btn-primary w-100 btn-sm py-2">
-                                Open Course Workspace <i class="bi bi-arrow-right ms-1"></i>
+                                Open Course Arena <i class="bi bi-arrow-right ms-1"></i>
                             </a>
                         </div>
                     </div>
