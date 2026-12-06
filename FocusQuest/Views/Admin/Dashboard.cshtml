@@ -1,7 +1,277 @@
+@model FocusQuest.ViewModels.AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = "Admin System Forge";
+    var utcNow = DateTime.UtcNow;
 }
-<div class="py-4">
-    <h1 class="h3">Administrator Dashboard</h1>
-    <p class="text-muted">Welcome, Admin @User.Identity?.Name! User management, rule configuration, and audit logs will appear here.</p>
+
+<!-- Cinematic Admin Forge Hero Banner -->
+<section class="fq-dragon-hero-card mb-4 fq-reveal" style="--d: 40ms;">
+    <img src="~/images/admin-forge.jpg" alt="Obsidian Admin Rule Forge Console" class="fq-dragon-hero-img fq-hero-art-full" />
+    <div class="fq-dragon-hero-scrim"></div>
+    <div class="fq-dragon-hero-body">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <div class="fq-hero-badge mb-3">
+                    <i class="bi bi-sliders fq-flame-anim"></i>
+                    <span>ADMIN SYSTEM FORGE &bull; LIVE RULE THRESHOLDS &amp; AUDIT TRAIL</span>
+                </div>
+                <h1 class="h2 fw-bold mb-2">Administrator Control Console</h1>
+                <p class="small mb-0" style="color: rgba(248, 250, 252, 0.78); max-width: 560px;">
+                    Tune server-enforced study accountability rules in real time, manage accounts &amp; security lockouts, curate Dragon Vault rewards, and inspect immutable audit logs.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4 Animated Molten System KPI Cards -->
+<section class="row g-3 mb-4">
+    <div class="col-6 col-xl-3 fq-reveal" style="--d: 80ms;">
+        <div class="fq-dragon-kpi fq-dkpi-ember">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="fq-dkpi-icon" style="background: rgba(234,88,12,0.18); color: #fb923c;"><i class="bi bi-people-fill"></i></span>
+                <span class="fq-dkpi-chip">USERS</span>
+            </div>
+            <div class="fq-dkpi-val fq-tabular" data-countup="@Model.TotalUsers">@Model.TotalUsers</div>
+            <div class="fq-dkpi-label">@Model.StudentCount Student &bull; @Model.MentorCount Mentor &bull; @Model.AdminCount Admin</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3 fq-reveal" style="--d: 140ms;">
+        <div class="fq-dragon-kpi fq-dkpi-crimson">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="fq-dkpi-icon" style="background: rgba(225,29,72,0.2); color: #fb7185;"><i class="bi bi-shield-lock-fill"></i></span>
+                <span class="fq-dkpi-chip">BR-02</span>
+            </div>
+            <div class="fq-dkpi-val fq-tabular" data-countup="@Model.LockedUsersCount">@Model.LockedUsersCount</div>
+            <div class="fq-dkpi-label">Currently Locked Accounts</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3 fq-reveal" style="--d: 200ms;">
+        <div class="fq-dragon-kpi fq-dkpi-gold">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="fq-dkpi-icon" style="background: rgba(245,158,11,0.18); color: #fbbf24;"><i class="bi bi-lightning-fill"></i></span>
+                <span class="fq-dkpi-chip">BR-12</span>
+            </div>
+            <div class="fq-dkpi-val fq-tabular"><span data-countup="@Model.Rules.DailyXpCap">@Model.Rules.DailyXpCap</span> <span class="fs-6 fw-semibold text-muted">XP</span></div>
+            <div class="fq-dkpi-label">Active Daily XP Cap</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3 fq-reveal" style="--d: 260ms;">
+        <div class="fq-dragon-kpi fq-dkpi-phoenix">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="fq-dkpi-icon" style="background: rgba(16,185,129,0.18); color: #34d399;"><i class="bi bi-gift-fill"></i></span>
+                <span class="fq-dkpi-chip">VAULT</span>
+            </div>
+            <div class="fq-dkpi-val fq-tabular" data-countup="@Model.ActiveRewardsCount">@Model.ActiveRewardsCount</div>
+            <div class="fq-dkpi-label">Active Store Rewards</div>
+        </div>
+    </div>
+</section>
+
+<!-- Live Accountability Rule Configuration -->
+<section class="fq-card fq-spotlight p-4 mb-4 fq-reveal" style="--d: 310ms;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-0"><i class="bi bi-sliders text-warning me-2"></i>Live Accountability Rules Engine</h2>
+            <div class="small text-muted">Changes take effect immediately across all services and are logged to the Audit Trail (last updated @Model.Rules.UpdatedAtUtc.ToLocalTime().ToString("MMM dd, hh:mm tt"))</div>
+        </div>
+        <span class="fq-dkpi-chip">SERVER-ENFORCED</span>
+    </div>
+
+    <form asp-action="UpdateRules" method="post">
+        @Html.AntiForgeryToken()
+        <div class="row g-3">
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold">Daily XP Cap (BR-12)</label>
+                <input type="number" name="DailyXpCap" value="@Model.Rules.DailyXpCap" min="50" max="5000" class="form-control fq-form-control" required />
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold">Min Focus Minutes (BR-06)</label>
+                <input type="number" name="MinSessionMinutes" value="@Model.Rules.MinSessionMinutes" min="5" max="60" class="form-control fq-form-control" required />
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold">Max Focus Minutes (BR-06)</label>
+                <input type="number" name="MaxSessionMinutes" value="@Model.Rules.MaxSessionMinutes" min="15" max="180" class="form-control fq-form-control" required />
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold">Valid Completion % (BR-07)</label>
+                <input type="number" name="MinSessionCompletionPercent" value="@Model.Rules.MinSessionCompletionPercent" min="50" max="100" class="form-control fq-form-control" required />
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold">Max Failed Logins (BR-02)</label>
+                <input type="number" name="MaxFailedLoginAttempts" value="@Model.Rules.MaxFailedLoginAttempts" min="3" max="15" class="form-control fq-form-control" required />
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold">Lockout Minutes (BR-02)</label>
+                <input type="number" name="LockoutMinutes" value="@Model.Rules.LockoutMinutes" min="1" max="120" class="form-control fq-form-control" required />
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold">Boss Defeat Bonus XP</label>
+                <input type="number" name="BossDefeatBonusXp" value="@Model.Rules.BossDefeatBonusXp" min="10" max="1000" class="form-control fq-form-control" required />
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold">Boss Defeat Bonus Coins</label>
+                <input type="number" name="BossDefeatBonusCoins" value="@Model.Rules.BossDefeatBonusCoins" min="5" max="500" class="form-control fq-form-control" required />
+            </div>
+        </div>
+        <div class="mt-3 text-end">
+            <button type="submit" class="btn fq-btn-ember px-4 py-2">
+                <i class="bi bi-check2-circle me-1"></i>Save Live Rules &amp; Record Audit
+            </button>
+        </div>
+    </form>
+</section>
+
+<!-- User Management Table -->
+<section class="fq-card fq-spotlight p-4 mb-4 fq-reveal" style="--d: 370ms;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-person-gear text-warning me-2"></i>User Accounts &amp; Security Controls</h2>
+        <span class="fq-dkpi-chip">@Model.Users.Count ACCOUNTS</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    var isLocked = user.IsLockedOut(utcNow);
+                    var roleColor = user.RoleName switch
+                    {
+                        "Admin" => "bg-danger",
+                        "Mentor" => "bg-warning text-dark",
+                        _ => "bg-primary"
+                    };
+                    <tr>
+                        <td class="fw-bold">@user.Name</td>
+                        <td class="text-muted">@user.Email</td>
+                        <td><span class="badge @roleColor rounded-pill">@user.RoleName</span></td>
+                        <td>
+                            @if (isLocked)
+                            {
+                                <span class="badge bg-danger rounded-pill">Locked Out</span>
+                            }
+                            else if (user.IsActive)
+                            {
+                                <span class="badge bg-success rounded-pill">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary rounded-pill">Deactivated</span>
+                            }
+                        </td>
+                        <td class="text-muted">@user.CreatedAtUtc.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                @if (isLocked || user.FailedLoginAttempts > 0)
+                                {
+                                    <form asp-action="UnlockUser" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="userId" value="@user.UserId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill px-2 py-0">Unlock</button>
+                                    </form>
+                                }
+                                <form asp-action="ToggleUserActive" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@user.UserId" />
+                                    <button type="submit" class="btn btn-sm @(user.IsActive ? "btn-outline-danger" : "btn-outline-success") rounded-pill px-2 py-0">
+                                        @(user.IsActive ? "Disable" : "Enable")
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Rewards Catalog Manager & Immutable Audit Log -->
+<div class="row g-4">
+    <div class="col-lg-5 fq-reveal" style="--d: 430ms;">
+        <div class="fq-card fq-spotlight p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-gem text-warning me-2"></i>Dragon Vault Catalog</h2>
+
+            <form asp-action="CreateReward" method="post" class="fq-subsurface p-3 mb-3">
+                @Html.AntiForgeryToken()
+                <div class="row g-2 mb-2">
+                    <div class="col-8">
+                        <input name="RewardName" class="form-control form-control-sm" placeholder="New reward name" required />
+                    </div>
+                    <div class="col-4">
+                        <input type="number" name="CoinCost" value="50" min="1" class="form-control form-control-sm" placeholder="Coins" required />
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <input name="Description" class="form-control form-control-sm" placeholder="Short reward description..." />
+                </div>
+                <button type="submit" class="btn btn-sm fq-btn-ember w-100">Add Reward to Store</button>
+            </form>
+
+            <div class="d-grid gap-2">
+                @foreach (var r in Model.Rewards)
+                {
+                    <div class="fq-subsurface p-2 px-3 d-flex justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="fw-semibold small">@r.RewardName <span class="text-warning fw-bold ms-1 fq-tabular">(@r.CoinCost coins)</span></div>
+                            <div class="text-muted" style="font-size: 0.72rem;">@(r.IsActive ? "Visible in Dragon Vault" : "Hidden")</div>
+                        </div>
+                        <form asp-action="ToggleRewardActive" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="rewardId" value="@r.RewardId" />
+                            <button type="submit" class="btn btn-sm fq-btn-ghost py-0 px-2" style="font-size: 0.72rem;">
+                                @(r.IsActive ? "Hide" : "Show")
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7 fq-reveal" style="--d: 490ms;">
+        <div class="fq-card fq-spotlight p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-journal-code text-warning me-2"></i>Audit Trail</h2>
+                <span class="fq-dkpi-chip">LATEST @Model.AuditLogs.Count EVENTS</span>
+            </div>
+
+            @if (!Model.AuditLogs.Any())
+            {
+                <div class="fq-subsurface p-4 text-center small text-muted">
+                    No administrative audit entries yet. Updating rules, toggling accounts, or adding rewards logs immutable audit records here.
+                </div>
+            }
+            else
+            {
+                <div class="d-grid gap-2" style="max-height: 400px; overflow-y: auto;">
+                    @foreach (var log in Model.AuditLogs)
+                    {
+                        <div class="fq-subsurface p-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                <span class="fq-dkpi-chip">@log.Action</span>
+                                <span class="text-muted" style="font-size: 0.72rem;">
+                                    @(log.Admin?.Name ?? "System") &bull; @log.CreatedAtUtc.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")
+                                </span>
+                            </div>
+                            <div class="small text-muted">@log.Details</div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
 </div>

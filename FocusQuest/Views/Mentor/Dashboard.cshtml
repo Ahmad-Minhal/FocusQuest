@@ -1,7 +1,280 @@
+@model FocusQuest.Services.Interfaces.MentorDashboardData
 @{
-    ViewData["Title"] = "Mentor Dashboard";
+    ViewData["Title"] = "Mentor Command Hub";
+    var defaultChallengeEnd = DateTime.Now.AddDays(7).ToString("yyyy-MM-ddTHH:mm");
 }
-<div class="py-4">
-    <h1 class="h3">Mentor Dashboard</h1>
-    <p class="text-muted">Welcome, Mentor @User.Identity?.Name! Class readiness, challenges, and announcements will appear here.</p>
+
+<!-- Cinematic Mentor Citadel Hero Banner -->
+<section class="fq-dragon-hero-card mb-4 fq-reveal" style="--d: 40ms;">
+    <img src="~/images/mentor-citadel.jpg" alt="Obsidian Mentor Command Citadel" class="fq-dragon-hero-img fq-hero-art-full" />
+    <div class="fq-dragon-hero-scrim"></div>
+    <div class="fq-dragon-hero-body">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <div class="fq-hero-badge mb-3">
+                    <i class="bi bi-mortarboard-fill fq-flame-anim"></i>
+                    <span>GRAND MENTOR CITADEL &bull; LIVE CLASS READINESS MONITOR</span>
+                </div>
+                <h1 class="h2 fw-bold mb-2">Welcome, Mentor @User.Identity?.Name</h1>
+                <p class="small mb-3" style="color: rgba(248, 250, 252, 0.78); max-width: 560px;">
+                    Track real exam readiness across every student, catch at-risk scholars early, launch timed XP challenges, and broadcast instant SignalR announcements.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="#publishChallenge" class="btn fq-btn-ember px-4 py-2">
+                        <i class="bi bi-flag-fill me-2"></i>Launch Study Challenge
+                    </a>
+                    <a href="#postAnnouncement" class="btn fq-btn-ghost px-3 py-2">
+                        <i class="bi bi-megaphone-fill text-warning me-1"></i>Broadcast Announcement
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4 Animated Molten Class KPI Cards -->
+<section class="row g-3 mb-4">
+    <div class="col-6 col-xl-3 fq-reveal" style="--d: 80ms;">
+        <div class="fq-dragon-kpi fq-dkpi-ember">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="fq-dkpi-icon" style="background: rgba(234,88,12,0.18); color: #fb923c;"><i class="bi bi-people-fill"></i></span>
+                <span class="fq-dkpi-chip">CLASS</span>
+            </div>
+            <div class="fq-dkpi-val fq-tabular" data-countup="@Model.TotalStudents">@Model.TotalStudents</div>
+            <div class="fq-dkpi-label">Enrolled Students</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3 fq-reveal" style="--d: 140ms;">
+        <div class="fq-dragon-kpi fq-dkpi-phoenix">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="fq-dkpi-icon" style="background: rgba(16,185,129,0.18); color: #34d399;"><i class="bi bi-lightning-charge-fill"></i></span>
+                <span class="fq-dkpi-chip">7 DAYS</span>
+            </div>
+            <div class="fq-dkpi-val fq-tabular" data-countup="@Model.ActiveStudents7Days">@Model.ActiveStudents7Days</div>
+            <div class="fq-dkpi-label">Active Scholars &bull; @Model.TotalValidFocusMinutes7Days min</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3 fq-reveal" style="--d: 200ms;">
+        <div class="fq-dragon-kpi fq-dkpi-crimson">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="fq-dkpi-icon" style="background: rgba(225,29,72,0.2); color: #fb7185;"><i class="bi bi-exclamation-triangle-fill"></i></span>
+                <span class="fq-dkpi-chip">WATCH</span>
+            </div>
+            <div class="fq-dkpi-val fq-tabular" data-countup="@Model.AtRiskStudentsCount">@Model.AtRiskStudentsCount</div>
+            <div class="fq-dkpi-label">At-Risk Students Flagged</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3 fq-reveal" style="--d: 260ms;">
+        <div class="fq-dragon-kpi fq-dkpi-gold">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="fq-dkpi-icon" style="background: rgba(245,158,11,0.18); color: #fbbf24;"><i class="bi bi-shield-fill-check"></i></span>
+                <span class="fq-dkpi-chip">BOSSES</span>
+            </div>
+            <div class="fq-dkpi-val fq-tabular" data-countup="@Model.AverageClassReadiness" data-suffix="%">@Model.AverageClassReadiness%</div>
+            <div class="fq-dkpi-label">Average Exam Readiness</div>
+        </div>
+    </div>
+</section>
+
+<!-- Class Readiness & At-Risk Student Table -->
+<section class="fq-card fq-spotlight p-4 mb-4 fq-reveal" style="--d: 310ms;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-0"><i class="bi bi-bar-chart-steps text-warning me-2"></i>Student Exam Readiness &amp; Risk Radar</h2>
+            <div class="small text-muted">Students with upcoming exams below 50% readiness or zero 7-day study activity are automatically prioritized</div>
+        </div>
+        <span class="fq-dkpi-chip">@Model.Students.Count STUDENT(S)</span>
+    </div>
+
+    @if (!Model.Students.Any())
+    {
+        <div class="fq-subsurface p-5 text-center">
+            <i class="bi bi-people fs-2 text-warning"></i>
+            <p class="fw-bold mt-2 mb-1">No student accounts registered yet</p>
+            <p class="small text-muted mb-0">Once students register and begin quests or Pomodoro sessions, their live readiness telemetry appears here.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Scholar</th>
+                        <th>Level &amp; XP</th>
+                        <th>Quests</th>
+                        <th>7d Focus</th>
+                        <th style="min-width: 170px;">Boss Readiness</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Students)
+                    {
+                        var barClass = s.AverageBossReadiness >= 70
+                            ? "fq-track-fill-emerald"
+                            : s.AverageBossReadiness >= 40
+                                ? "fq-track-fill-gold"
+                                : "fq-track-fill-crimson";
+                        <tr>
+                            <td>
+                                <div class="fw-bold">@s.Name</div>
+                                <div class="text-muted" style="font-size: 0.74rem;">@s.Email</div>
+                            </td>
+                            <td class="fq-tabular">
+                                <span class="badge bg-warning text-dark rounded-pill me-1">L@s.Level</span>
+                                <strong>@s.Xp XP</strong>
+                                <div class="text-muted" style="font-size: 0.72rem;"><i class="bi bi-fire text-warning me-1"></i>@s.CurrentStreak d streak</div>
+                            </td>
+                            <td class="fq-tabular">@s.CompletedQuests / @s.TotalQuests</td>
+                            <td class="fq-tabular">
+                                <strong>@s.ValidMinutes7Days min</strong>
+                                <div class="text-muted" style="font-size: 0.72rem;">@s.ValidSessions7Days valid session(s)</div>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-between mb-1" style="font-size: 0.74rem;">
+                                    <span class="fw-bold fq-tabular">@s.AverageBossReadiness%</span>
+                                    <span class="text-muted">@s.CoursesCount course(s)</span>
+                                </div>
+                                <div class="fq-track-bar" style="height: 8px;">
+                                    <div class="fq-shimmer-bar @barClass" style="width: 0%;" data-target-width="@s.AverageBossReadiness%"></div>
+                                </div>
+                            </td>
+                            <td>
+                                @if (s.IsAtRisk)
+                                {
+                                    <span class="badge bg-danger rounded-pill px-3 py-1">At Risk</span>
+                                    <div class="text-danger mt-1" style="font-size: 0.72rem;">@s.RiskReason</div>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success rounded-pill px-3 py-1">On Track</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<!-- Mentor Actions: Publish Challenge & Broadcast Announcement -->
+<div class="row g-4 mb-4">
+    <div id="publishChallenge" class="col-lg-6 fq-reveal" style="--d: 360ms;">
+        <div class="fq-card fq-spotlight p-4 h-100">
+            <h2 class="h5 fw-bold mb-1"><i class="bi bi-flag-fill text-danger me-2"></i>Publish Timed Study Challenge</h2>
+            <p class="small text-muted mb-3">Students earn challenge progress automatically from valid quests &amp; focus sessions (BR-15 blocks joining after deadline).</p>
+
+            <form asp-action="CreateChallenge" method="post">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Challenge Title</label>
+                    <input name="Title" class="form-control fq-form-control" placeholder="e.g. Finals Week 300 XP Sprint" required />
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-5">
+                        <label class="form-label small fw-semibold">Target XP</label>
+                        <input type="number" name="TargetXp" value="200" min="10" max="5000" class="form-control fq-form-control" required />
+                    </div>
+                    <div class="col-sm-7">
+                        <label class="form-label small fw-semibold">Challenge End Date</label>
+                        <input type="datetime-local" name="EndDate" value="@defaultChallengeEnd" class="form-control fq-form-control" required />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Description (Optional)</label>
+                    <textarea name="Description" rows="2" class="form-control fq-form-control" placeholder="Motivation, scope, or bonus recognition..."></textarea>
+                </div>
+                <button type="submit" class="btn fq-btn-ember w-100 py-2">
+                    <i class="bi bi-broadcast me-1"></i>Publish &amp; Notify Live
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="postAnnouncement" class="col-lg-6 fq-reveal" style="--d: 420ms;">
+        <div class="fq-card fq-spotlight p-4 h-100">
+            <h2 class="h5 fw-bold mb-1"><i class="bi bi-megaphone-fill text-warning me-2"></i>Broadcast Class Announcement</h2>
+            <p class="small text-muted mb-3">Saved to student dashboards and pushed instantaneously to every online student via SignalR toast.</p>
+
+            <form asp-action="PostAnnouncement" method="post">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Announcement Title</label>
+                    <input name="Title" class="form-control fq-form-control" placeholder="e.g. SEL-311 Final Demo Checklist" required />
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Message</label>
+                    <textarea name="Message" rows="5" class="form-control fq-form-control" placeholder="Share exam preparation tips, schedule reminders, or office hours..." required></textarea>
+                </div>
+                <button type="submit" class="btn fq-btn-accent w-100 py-2">
+                    <i class="bi bi-send-fill me-1"></i>Broadcast Announcement Live
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Active Challenges & Recent Announcements -->
+<div class="row g-4">
+    <div class="col-lg-6 fq-reveal" style="--d: 470ms;">
+        <div class="fq-card fq-spotlight p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-trophy-fill text-warning me-2"></i>Published Challenges (@Model.Challenges.Count)</h2>
+            @if (!Model.Challenges.Any())
+            {
+                <p class="small text-muted mb-0">No challenges launched yet. Use the form above to publish your first class sprint.</p>
+            }
+            else
+            {
+                <div class="d-grid gap-2">
+                    @foreach (var ch in Model.Challenges)
+                    {
+                        var expired = ch.IsExpired(DateTime.UtcNow);
+                        <div class="fq-subsurface p-3 d-flex justify-content-between align-items-center gap-2">
+                            <div>
+                                <div class="fw-bold small">@ch.Title</div>
+                                <div class="text-muted" style="font-size: 0.74rem;">
+                                    Target: <strong class="text-warning">@ch.TargetXp XP</strong> &bull;
+                                    @ch.Members.Count participant(s) &bull;
+                                    Ends @ch.EndDateUtc.ToLocalTime().ToString("MMM dd, hh:mm tt")
+                                </div>
+                            </div>
+                            <span class="badge @(expired ? "bg-secondary" : "bg-success") rounded-pill">
+                                @(expired ? "Ended" : "Active")
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6 fq-reveal" style="--d: 520ms;">
+        <div class="fq-card fq-spotlight p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-chat-left-quote-fill text-warning me-2"></i>Recent Announcements</h2>
+            @if (!Model.Announcements.Any())
+            {
+                <p class="small text-muted mb-0">Announcements broadcast to students will appear here.</p>
+            }
+            else
+            {
+                <div class="d-grid gap-2">
+                    @foreach (var ann in Model.Announcements)
+                    {
+                        <div class="fq-subsurface p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold small">@ann.Title</span>
+                                <span class="text-muted" style="font-size: 0.72rem;">@ann.CreatedAtUtc.ToLocalTime().ToString("MMM dd, hh:mm tt")</span>
+                            </div>
+                            <div class="small text-muted">@ann.Message</div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
 </div>
