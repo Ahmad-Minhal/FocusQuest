@@ -1,82 +1,105 @@
 @model FocusQuest.ViewModels.RegisterViewModel
 @{
     ViewData["Title"] = "Register";
+    ViewData["LayoutMode"] = "auth";
     var allowFirstAdmin = ViewBag.AllowFirstAdmin is true;
 }
 
-<div class="fq-auth-shell row g-0">
-    <div class="col-md-5 fq-auth-aside d-none d-md-flex flex-column justify-content-between">
-        <div>
-            <span class="fq-hero-badge mb-3"><i class="bi bi-rocket-takeoff-fill"></i> Join Focus Quest</span>
-            <h2 class="h3 fw-bold mb-3">Study Smarter, Measure Honestly</h2>
-            <ul class="list-unstyled small opacity-75 d-grid gap-2 mt-3">
-                <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Track courses, topics &amp; exam bosses</li>
-                <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Server-validated Pomodoro timer</li>
-                <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Earn XP, coins, badges &amp; streaks</li>
-                <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Compete on live weekly leaderboards</li>
+<section class="fq-dragon-auth">
+    <!-- Left Full-Bleed Molten Exam Boss Dragon Stage -->
+    <div class="fq-dragon-stage">
+        <img src="~/images/boss-dragon.jpg" alt="Focus Quest Molten Exam Boss Dragon" class="fq-dragon-bg" />
+
+        <div class="fq-dragon-brand d-flex align-items-center justify-content-between">
+            <a asp-controller="Home" asp-action="Index" class="d-inline-flex align-items-center gap-2 text-decoration-none text-white fw-bold fs-5">
+                <span class="fq-logo-badge"><i class="bi bi-lightning-charge-fill"></i></span>
+                <span class="fq-brand-word">Focus<span class="fq-brand-accent">Quest</span></span>
+            </a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-sm fq-btn-ghost d-lg-none">
+                <i class="bi bi-arrow-left me-1"></i>Home
+            </a>
+        </div>
+
+        <div class="fq-dragon-caption d-none d-lg-block" style="max-width: 450px;">
+            <span class="fq-hero-badge mb-3"><i class="bi bi-rocket-takeoff-fill"></i> Begin Your Quest</span>
+            <h2 class="h3 fw-bold text-white mb-2">Study Smarter. Prove Every Minute.</h2>
+            <ul class="list-unstyled small d-grid gap-2 mt-3 mb-0" style="color: rgba(255,255,255,0.78);">
+                <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Spawn 100 HP Exam Bosses per university course</li>
+                <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Server-validated Pomodoro timer (80% honest rule)</li>
+                <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Earn XP, Coins, Badges, Streaks &amp; Weekly Ranks</li>
             </ul>
         </div>
-        <div class="small opacity-75 pt-3 border-top border-white border-opacity-10">
-            Role-based workspaces for Students, Mentors &amp; Administrators.
+    </div>
+
+    <!-- Right Dark Charcoal Registration Panel -->
+    <div class="fq-dragon-panel">
+        <div class="d-none d-lg-flex justify-content-end position-absolute top-0 end-0 p-4">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-sm fq-btn-ghost px-3">
+                <i class="bi bi-arrow-left me-1"></i>Back to Home
+            </a>
+        </div>
+
+        <div class="fq-dragon-form-box">
+            <h1 class="fq-dragon-title">Join the Arena &#x1F525;</h1>
+            <p class="fq-dragon-subtitle">Create your Focus Quest account in under 30 seconds</p>
+
+            <form asp-action="Register" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert fq-alert fq-alert-danger py-2 small mb-3" role="alert"></div>
+
+                <div class="fq-dragon-field">
+                    <i class="bi bi-person fq-dragon-field-ico"></i>
+                    <input asp-for="Name" class="fq-dragon-input" placeholder="Full Name (e.g. Ahmad Minhal)" />
+                    <span asp-validation-for="Name" class="text-danger small d-block mt-1"></span>
+                </div>
+
+                <div class="fq-dragon-field">
+                    <i class="bi bi-at fq-dragon-field-ico"></i>
+                    <input asp-for="Email" class="fq-dragon-input" placeholder="University Email" autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger small d-block mt-1"></span>
+                </div>
+
+                <div class="fq-dragon-field">
+                    <i class="bi bi-shield-check fq-dragon-field-ico"></i>
+                    <select asp-for="Role" class="fq-dragon-select">
+                        <option value="Student">Student Account</option>
+                        <option value="Mentor">Mentor (Teacher / Class Rep)</option>
+                        @if (allowFirstAdmin)
+                        {
+                            <option value="Admin">Administrator (Initial Setup)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="fq-dragon-field">
+                    <i class="bi bi-lock fq-dragon-field-ico"></i>
+                    <input asp-for="Password" id="fqPasswordInput" class="fq-dragon-input" placeholder="Strong Password (8+ chars, A-Z, 0-9)" autocomplete="new-password" />
+                    <div class="fq-password-meter">
+                        <div id="fqPasswordMeterFill" class="fq-password-meter-fill"></div>
+                    </div>
+                    <div id="fqPasswordHint" class="small mt-1" style="color: #9ca3af; font-size: 0.74rem;">
+                        Minimum 8 characters with uppercase, lowercase, and at least one number.
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger small d-block mt-1"></span>
+                </div>
+
+                <div class="fq-dragon-field mb-4">
+                    <i class="bi bi-lock-fill fq-dragon-field-ico"></i>
+                    <input asp-for="ConfirmPassword" class="fq-dragon-input" placeholder="Confirm Password" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small d-block mt-1"></span>
+                </div>
+
+                <button type="submit" class="btn fq-btn-ember w-100">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="fq-dragon-divider">or</div>
+
+            <p class="text-center small mb-0" style="color: #9ca3af;">
+                Already have an account?
+                <a asp-action="Login" class="fq-dragon-link ms-1">Sign in</a>
+            </p>
         </div>
     </div>
-    <div class="col-md-7 p-4 p-md-5">
-        <h1 class="h4 fw-bold mb-1">Create Your Account</h1>
-        <p class="text-muted small mb-4">Get started in under 30 seconds</p>
-
-        <form asp-action="Register" method="post">
-            @Html.AntiForgeryToken()
-            <div asp-validation-summary="ModelOnly" class="alert fq-alert fq-alert-danger py-2 small" role="alert"></div>
-
-            <div class="mb-3">
-                <label asp-for="Name" class="form-label fw-semibold small">Full Name</label>
-                <input asp-for="Name" class="form-control fq-form-control" placeholder="e.g. Ameer Hamza" />
-                <span asp-validation-for="Name" class="text-danger small"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label fw-semibold small">Email Address</label>
-                <input asp-for="Email" class="form-control fq-form-control" placeholder="student@university.edu" autocomplete="email" />
-                <span asp-validation-for="Email" class="text-danger small"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Role" class="form-label fw-semibold small">Account Role</label>
-                <select asp-for="Role" class="form-select fq-form-control">
-                    <option value="Student">Student</option>
-                    <option value="Mentor">Mentor (Teacher / Class Rep)</option>
-                    @if (allowFirstAdmin)
-                    {
-                        <option value="Admin">Administrator (Initial Setup)</option>
-                    }
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label fw-semibold small">Password</label>
-                <input asp-for="Password" id="fqPasswordInput" class="form-control fq-form-control" autocomplete="new-password" />
-                <div class="fq-password-meter">
-                    <div id="fqPasswordMeterFill" class="fq-password-meter-fill"></div>
-                </div>
-                <div id="fqPasswordHint" class="form-text">
-                    Minimum 8 characters with uppercase, lowercase, and at least one number.
-                </div>
-                <span asp-validation-for="Password" class="text-danger small"></span>
-            </div>
-
-            <div class="mb-4">
-                <label asp-for="ConfirmPassword" class="form-label fw-semibold small">Confirm Password</label>
-                <input asp-for="ConfirmPassword" class="form-control fq-form-control" autocomplete="new-password" />
-                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
-            </div>
-
-            <button type="submit" class="btn fq-btn-accent w-100 py-2">
-                <i class="bi bi-check2-circle me-1"></i>Create Account
-            </button>
-        </form>
-
-        <p class="mt-4 mb-0 text-center small text-muted">
-            Already registered? <a asp-action="Login" class="fw-bold text-decoration-none">Sign in</a>
-        </p>
-    </div>
-</div>
+</section>

@@ -65,6 +65,7 @@ public class StudentController : Controller
                     + await _sessionRepository.GetSessionXpEarnedTodayAsync(studentId, todayStart);
 
         var allQuests = await _questService.GetStudentQuestsAsync(studentId);
+        var analytics = await _analyticsService.GetStudentAnalyticsAsync(studentId);
 
         var model = new StudentDashboardViewModel
         {
@@ -78,7 +79,10 @@ public class StudentController : Controller
             EarnedBadges = await _badgeService.GetStudentBadgesAsync(studentId),
             Notifications = await _notificationService.GetUserNotificationsAsync(studentId, 8),
             Announcements = await _gamificationRepository.GetRecentAnnouncementsAsync(5),
-            TopLeaderboard = await _analyticsService.GetWeeklyLeaderboardAsync(5)
+            TopLeaderboard = await _analyticsService.GetWeeklyLeaderboardAsync(5),
+            DailyStudyMinutes = analytics.DailyStudyMinutes,
+            TotalValidMinutesLast7Days = analytics.TotalValidMinutesLast7Days,
+            AverageBossReadiness = analytics.AverageBossReadiness
         };
 
         return View(model);

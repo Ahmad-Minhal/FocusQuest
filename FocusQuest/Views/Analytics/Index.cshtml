@@ -1,64 +1,101 @@
 @using System.Text.Json
 @model FocusQuest.Services.Interfaces.StudentAnalyticsSummary
 @{
-    ViewData["Title"] = "Study Analytics";
+    ViewData["Title"] = "Arcane Analytics";
     var dailyLabelsJson = JsonSerializer.Serialize(Model.DailyStudyMinutes.Keys);
     var dailyValuesJson = JsonSerializer.Serialize(Model.DailyStudyMinutes.Values);
     var courseLabelsJson = JsonSerializer.Serialize(Model.CourseStudyMinutes.Keys);
     var courseValuesJson = JsonSerializer.Serialize(Model.CourseStudyMinutes.Values);
 }
 
-<div class="mb-4">
-    <h1 class="h3 fw-bold mb-1">Study Performance Analytics</h1>
-    <p class="text-muted small mb-0">Visual breakdown of your validated focus minutes, quest completion, and overall exam readiness.</p>
-</div>
+<!-- Cinematic Arcane Astrolabe Telemetry Banner -->
+<section class="fq-dragon-hero-card mb-4 fq-reveal" style="--d: 40ms;">
+    <img src="~/images/arcane-astrolabe.jpg" alt="Molten Obsidian Arcane Astrolabe" class="fq-dragon-hero-img fq-hero-art-full" />
+    <div class="fq-dragon-hero-scrim"></div>
+    <div class="fq-dragon-hero-body">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <div class="fq-hero-badge mb-3">
+                    <i class="bi bi-graph-up-arrow fq-flame-anim"></i>
+                    <span>ARCANE STUDY TELEMETRY &bull; REAL SERVER METRICS</span>
+                </div>
+                <h1 class="h2 fw-bold mb-2">Study Performance Analytics</h1>
+                <p class="small mb-0" style="color: rgba(248, 250, 252, 0.78); max-width: 540px;">
+                    Inspect your 7-day validated focus wave, completed vs pending quests, per-course time distribution, and average Exam Boss readiness.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
 
 <section class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <div class="fq-kpi-card" style="--kpi-accent: linear-gradient(90deg,#4f46e5,#7c3aed);">
-            <div class="small text-muted fw-semibold">7-Day Valid Focus</div>
-            <div class="h3 fw-bold mb-0 mt-1">@Model.TotalValidMinutesLast7Days <span class="fs-6 fw-normal text-muted">min</span></div>
+    <div class="col-6 col-xl-3 fq-reveal" style="--d: 90ms;">
+        <div class="fq-dragon-kpi fq-dkpi-ember">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="fq-dkpi-icon" style="background: rgba(234,88,12,0.18); color: #fb923c;"><i class="bi bi-stopwatch-fill"></i></span>
+                <span class="fq-dkpi-chip">7 DAYS</span>
+            </div>
+            <div class="fq-dkpi-val fq-tabular"><span data-countup="@Model.TotalValidMinutesLast7Days">@Model.TotalValidMinutesLast7Days</span> <span class="fs-6 fw-semibold text-muted">min</span></div>
+            <div class="fq-dkpi-label">Validated Focus Time</div>
         </div>
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="fq-kpi-card" style="--kpi-accent: linear-gradient(90deg,#10b981,#34d399);">
-            <div class="small text-muted fw-semibold">Quests Completed</div>
-            <div class="h3 fw-bold mb-0 mt-1">@Model.TotalCompletedQuests</div>
+    <div class="col-6 col-xl-3 fq-reveal" style="--d: 150ms;">
+        <div class="fq-dragon-kpi fq-dkpi-phoenix">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="fq-dkpi-icon" style="background: rgba(16,185,129,0.18); color: #34d399;"><i class="bi bi-check2-circle"></i></span>
+                <span class="fq-dkpi-chip">DONE</span>
+            </div>
+            <div class="fq-dkpi-val fq-tabular" data-countup="@Model.TotalCompletedQuests">@Model.TotalCompletedQuests</div>
+            <div class="fq-dkpi-label">Quests Completed</div>
         </div>
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="fq-kpi-card" style="--kpi-accent: linear-gradient(90deg,#f59e0b,#fbbf24);">
-            <div class="small text-muted fw-semibold">Quests Pending</div>
-            <div class="h3 fw-bold mb-0 mt-1">@Model.TotalPendingQuests</div>
+    <div class="col-6 col-xl-3 fq-reveal" style="--d: 210ms;">
+        <div class="fq-dragon-kpi fq-dkpi-gold">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="fq-dkpi-icon" style="background: rgba(245,158,11,0.18); color: #fbbf24;"><i class="bi bi-hourglass-split"></i></span>
+                <span class="fq-dkpi-chip">QUEUE</span>
+            </div>
+            <div class="fq-dkpi-val fq-tabular" data-countup="@Model.TotalPendingQuests">@Model.TotalPendingQuests</div>
+            <div class="fq-dkpi-label">Quests Pending</div>
         </div>
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="fq-kpi-card" style="--kpi-accent: linear-gradient(90deg,#0ea5e9,#6366f1);">
-            <div class="small text-muted fw-semibold">Avg. Boss Readiness</div>
-            <div class="h3 fw-bold mb-0 mt-1">@Model.AverageBossReadiness%</div>
+    <div class="col-6 col-xl-3 fq-reveal" style="--d: 270ms;">
+        <div class="fq-dragon-kpi fq-dkpi-crimson">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="fq-dkpi-icon" style="background: rgba(225,29,72,0.18); color: #fb7185;"><i class="bi bi-shield-fill-check"></i></span>
+                <span class="fq-dkpi-chip">BOSS</span>
+            </div>
+            <div class="fq-dkpi-val fq-tabular" data-countup="@Model.AverageBossReadiness" data-suffix="%">@Model.AverageBossReadiness%</div>
+            <div class="fq-dkpi-label">Avg Exam Boss Readiness</div>
         </div>
     </div>
 </section>
 
 <div class="row g-4">
-    <div class="col-lg-8">
-        <div class="fq-card p-4 h-100">
-            <h2 class="h5 fw-bold mb-3"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Daily Validated Focus Minutes (Last 7 Days)</h2>
-            <canvas id="dailyStudyChart" height="120"></canvas>
+    <div class="col-lg-8 fq-reveal" style="--d: 320ms;">
+        <div class="fq-card fq-spotlight p-4 h-100">
+            <h2 class="h5 fw-bold mb-1"><i class="bi bi-activity text-warning me-2"></i>Daily Focus Wave (Last 7 Days)</h2>
+            <p class="small text-muted mb-3">Only sessions meeting the &ge;80% server validation threshold count here</p>
+            <div style="height: 270px; position: relative;">
+                <canvas id="dailyStudyChart"></canvas>
+            </div>
         </div>
     </div>
-    <div class="col-lg-4">
-        <div class="fq-card p-4 h-100">
-            <h2 class="h5 fw-bold mb-3"><i class="bi bi-pie-chart-fill text-warning me-2"></i>Minutes by Course</h2>
+    <div class="col-lg-4 fq-reveal" style="--d: 380ms;">
+        <div class="fq-card fq-spotlight p-4 h-100">
+            <h2 class="h5 fw-bold mb-1"><i class="bi bi-pie-chart-fill text-warning me-2"></i>Minutes by Course</h2>
+            <p class="small text-muted mb-3">Distribution across linked course quests</p>
             @if (!Model.CourseStudyMinutes.Any())
             {
-                <div class="text-center py-5 bg-light rounded-3 small text-muted">
+                <div class="fq-subsurface text-center py-5 px-3 small text-muted">
                     Complete a validated focus session linked to a course quest to see your per-course breakdown here.
                 </div>
             }
             else
             {
-                <canvas id="courseBreakdownChart" height="220"></canvas>
+                <div style="height: 250px; position: relative;">
+                    <canvas id="courseBreakdownChart"></canvas>
+                </div>
             }
         </div>
     </div>
@@ -70,27 +107,45 @@
         const dailyLabels = @Html.Raw(dailyLabelsJson);
         const dailyValues = @Html.Raw(dailyValuesJson);
 
-        const dailyCtx = document.getElementById('dailyStudyChart');
-        if (dailyCtx) {
-            new Chart(dailyCtx, {
-                type: 'bar',
+        const dailyCanvas = document.getElementById('dailyStudyChart');
+        if (dailyCanvas) {
+            const ctx = dailyCanvas.getContext('2d');
+            const fillGrad = ctx.createLinearGradient(0, 0, 0, 270);
+            fillGrad.addColorStop(0, 'rgba(249, 115, 22, 0.45)');
+            fillGrad.addColorStop(0.55, 'rgba(220, 38, 38, 0.18)');
+            fillGrad.addColorStop(1, 'rgba(18, 20, 28, 0.0)');
+
+            const lineGrad = ctx.createLinearGradient(0, 0, 600, 0);
+            lineGrad.addColorStop(0, '#dc2626');
+            lineGrad.addColorStop(0.5, '#f97316');
+            lineGrad.addColorStop(1, '#fbbf24');
+
+            new Chart(ctx, {
+                type: 'line',
                 data: {
                     labels: dailyLabels,
                     datasets: [{
                         label: 'Validated Study Minutes',
                         data: dailyValues,
-                        backgroundColor: 'rgba(79, 70, 229, 0.82)',
-                        borderColor: '#4f46e5',
-                        borderRadius: 10,
-                        borderSkipped: false
+                        fill: true,
+                        backgroundColor: fillGrad,
+                        borderColor: lineGrad,
+                        borderWidth: 3.2,
+                        tension: 0.45,
+                        pointRadius: 4.5,
+                        pointBackgroundColor: '#fbbf24',
+                        pointBorderColor: '#dc2626',
+                        pointBorderWidth: 2
                     }]
                 },
                 options: {
                     responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 1350, easing: 'easeOutQuart' },
                     plugins: { legend: { display: false } },
                     scales: {
-                        y: { beginAtZero: true, grid: { color: 'rgba(15,23,42,0.06)' } },
-                        x: { grid: { display: false } }
+                        y: { beginAtZero: true, suggestedMax: 60, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                        x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
                     }
                 }
             });
@@ -104,14 +159,15 @@
                     labels: @Html.Raw(courseLabelsJson),
                     datasets: [{
                         data: @Html.Raw(courseValuesJson),
-                        backgroundColor: ['#4f46e5', '#7c3aed', '#f59e0b', '#10b981', '#0ea5e9', '#f43f5e'],
+                        backgroundColor: ['#f97316', '#dc2626', '#fbbf24', '#10b981', '#38bdf8', '#a855f7'],
                         borderWidth: 0
                     }]
                 },
                 options: {
                     responsive: true,
-                    cutout: '65%',
-                    plugins: { legend: { position: 'bottom' } }
+                    maintainAspectRatio: false,
+                    cutout: '66%',
+                    plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } } }
                 }
             });
         }

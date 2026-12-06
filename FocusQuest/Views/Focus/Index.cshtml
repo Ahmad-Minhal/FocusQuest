@@ -5,19 +5,29 @@
     var activeStartIso = active is not null ? active.StartTimeUtc.ToString("O") : "";
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <div>
-        <h1 class="h3 fw-bold mb-1">Pomodoro Focus Arena</h1>
-        <p class="text-muted small mb-0">
-            Server-synchronized sessions (@Model.Rules.MinSessionMinutes&ndash;@Model.Rules.MaxSessionMinutes min).
-            Complete at least @Model.Rules.MinSessionCompletionPercent% to earn XP, Coins, Streak &amp; Boss damage.
-        </p>
+<!-- Cinematic Molten Hourglass Banner -->
+<section class="fq-dragon-hero-card mb-4 fq-reveal" style="--d: 40ms;">
+    <img src="~/images/molten-hourglass.jpg" alt="Molten Obsidian Focus Hourglass" class="fq-dragon-hero-img fq-hero-art-hourglass" />
+    <div class="fq-dragon-hero-scrim"></div>
+    <div class="fq-dragon-hero-body">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <div class="fq-hero-badge mb-3">
+                    <i class="bi bi-hourglass-split fq-flame-anim"></i>
+                    <span>SERVER-SYNCED POMODORO &bull; @Model.Rules.MinSessionMinutes&ndash;@Model.Rules.MaxSessionMinutes MIN &bull; @Model.Rules.MinSessionCompletionPercent% RULE</span>
+                </div>
+                <h1 class="h2 fw-bold mb-2">Molten Focus Arena</h1>
+                <p class="small mb-0" style="color: rgba(248, 250, 252, 0.78); max-width: 540px;">
+                    Every second is anchored on server timestamps. Refreshing cannot cheat time — complete at least @Model.Rules.MinSessionCompletionPercent% to forge XP, Study Coins, Streak &amp; Boss damage.
+                </p>
+            </div>
+        </div>
     </div>
-</div>
+</section>
 
 <div class="row g-4">
-    <!-- Left: Interactive Circular SVG Timer Arena -->
-    <div class="col-lg-6">
+    <!-- Left: Interactive Circular Molten SVG Timer Arena -->
+    <div class="col-lg-6 fq-reveal" style="--d: 100ms;">
         <div class="fq-arena text-center h-100 d-flex flex-column justify-content-center">
             @if (active is not null)
             {
@@ -36,8 +46,9 @@
                     <svg class="fq-timer-svg" viewBox="0 0 220 220">
                         <defs>
                             <linearGradient id="fqTimerGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <stop offset="0%" stop-color="#fbbf24" />
-                                <stop offset="100%" stop-color="#34d399" />
+                                <stop offset="0%" stop-color="#dc2626" />
+                                <stop offset="50%" stop-color="#f97316" />
+                                <stop offset="100%" stop-color="#fbbf24" />
                             </linearGradient>
                         </defs>
                         <circle class="fq-timer-track" cx="110" cy="110" r="96"></circle>
@@ -64,7 +75,7 @@
                     <form asp-action="Complete" method="post">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="sessionId" value="@active.SessionId" />
-                        <button type="submit" class="btn fq-btn-accent px-4 py-2">
+                        <button type="submit" class="btn fq-btn-ember px-4 py-2">
                             <i class="bi bi-check-circle-fill me-1"></i>Finish &amp; Validate
                         </button>
                     </form>
@@ -77,16 +88,16 @@
                     </form>
                 </div>
                 <p class="small opacity-50 mt-3 mb-0">
-                    Refreshing or closing the browser cannot cheat the timer — start time is anchored on the server.
+                    Refreshing or closing the browser cannot cheat the timer &mdash; start time is anchored on the server.
                 </p>
             }
             else
             {
                 <div class="py-2">
-                    <span class="fq-hero-badge mb-3"><i class="bi bi-stopwatch-fill"></i> Ready To Focus</span>
+                    <span class="fq-hero-badge mb-3"><i class="bi bi-fire fq-flame-anim"></i> Ready To Ignite</span>
                     <h2 class="h4 fw-bold mb-2">Start a Validated Pomodoro Session</h2>
                     <p class="small opacity-75 mb-4">
-                        Choose a duration between @Model.Rules.MinSessionMinutes and @Model.Rules.MaxSessionMinutes minutes and optionally link an active quest to attack its Exam Boss.
+                        Choose a duration between @Model.Rules.MinSessionMinutes and @Model.Rules.MaxSessionMinutes minutes and optionally link an active quest to strike its Exam Boss.
                     </p>
 
                     <form asp-action="Start" method="post" class="text-start fq-glass-panel">
@@ -96,19 +107,19 @@
                             <label class="form-label small fw-semibold text-white">Duration (Minutes)</label>
                             <div class="d-flex gap-2 mb-2 flex-wrap">
                                 <button type="button" class="btn btn-sm fq-btn-ghost fq-preset-min" data-min="15">15m</button>
-                                <button type="button" class="btn btn-sm fq-btn-accent fq-preset-min" data-min="25">25m Classic</button>
+                                <button type="button" class="btn btn-sm fq-btn-ember fq-preset-min py-1 px-3" data-min="25">25m Classic</button>
                                 <button type="button" class="btn btn-sm fq-btn-ghost fq-preset-min" data-min="45">45m Deep</button>
                                 <button type="button" class="btn btn-sm fq-btn-ghost fq-preset-min" data-min="60">60m Max</button>
                             </div>
                             <input type="number" id="fqPlannedMinutes" name="plannedMinutes" value="25" min="1" max="120"
                                    class="form-control fq-form-control" required />
-                            <div class="small opacity-75 mt-1">Server enforces @Model.Rules.MinSessionMinutes&ndash;@Model.Rules.MaxSessionMinutes minutes (BR-06).</div>
+                            <div class="small text-muted mt-1">Server enforces @Model.Rules.MinSessionMinutes&ndash;@Model.Rules.MaxSessionMinutes minutes (BR-06).</div>
                         </div>
 
                         <div class="mb-4">
                             <label class="form-label small fw-semibold text-white">Link to Study Quest (Optional)</label>
                             <select name="questId" class="form-select fq-form-control">
-                                <option value="">— General Focused Study —</option>
+                                <option value="">&mdash; General Focused Study &mdash;</option>
                                 @foreach (var q in Model.PendingQuests)
                                 {
                                     <option value="@q.QuestId">[@q.QuestTypeName] @q.Title (@q.Topic?.Course?.CourseName)</option>
@@ -116,8 +127,8 @@
                             </select>
                         </div>
 
-                        <button type="submit" class="btn fq-btn-accent w-100 py-2 fs-6">
-                            <i class="bi bi-play-fill me-1"></i>Start Focus Session
+                        <button type="submit" class="btn fq-btn-ember w-100 py-2 fs-6">
+                            <i class="bi bi-fire me-1"></i>Ignite Focus Session
                         </button>
                     </form>
                 </div>
@@ -125,16 +136,16 @@
         </div>
     </div>
 
-    <!-- Right: Session History -->
-    <div class="col-lg-6">
-        <div class="fq-card p-4 h-100">
-            <h2 class="h5 fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Recent Focus Sessions</h2>
+    <!-- Right: Dark Session History -->
+    <div class="col-lg-6 fq-reveal" style="--d: 160ms;">
+        <div class="fq-card fq-spotlight p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-clock-history text-warning me-2"></i>Recent Focus Sessions</h2>
             @if (!Model.History.Any())
             {
-                <div class="text-center py-5 bg-light rounded-3">
-                    <i class="bi bi-hourglass-split fs-2 text-muted"></i>
+                <div class="fq-subsurface text-center py-5 px-3">
+                    <i class="bi bi-hourglass-split fs-2 text-warning"></i>
                     <p class="fw-semibold mt-2 mb-1">No sessions logged yet</p>
-                    <p class="small text-muted mb-0">Start your first Pomodoro session on the left to build your daily study streak.</p>
+                    <p class="small text-muted mb-0">Start your first Pomodoro session on the left to ignite your daily study streak.</p>
                 </div>
             }
             else
@@ -167,9 +178,9 @@
                                             <div class="text-muted" style="font-size:0.75rem;">@s.Quest.Title</div>
                                         }
                                     </td>
-                                    <td>@s.ActualDurationMinutes / @s.PlannedDurationMinutes min</td>
+                                    <td class="fq-tabular">@s.ActualDurationMinutes / @s.PlannedDurationMinutes min</td>
                                     <td><span class="badge @statusBadge.Item1 rounded-pill">@statusBadge.Item2</span></td>
-                                    <td class="text-end fw-bold @(s.XpAwarded > 0 ? "text-primary" : "text-muted")">
+                                    <td class="text-end fw-bold fq-tabular @(s.XpAwarded > 0 ? "text-warning" : "text-muted")">
                                         @(s.XpAwarded > 0 ? $"+{s.XpAwarded}" : "0")
                                     </td>
                                 </tr>
@@ -188,11 +199,11 @@
             btn.addEventListener('click', () => {
                 document.getElementById('fqPlannedMinutes').value = btn.dataset.min;
                 document.querySelectorAll('.fq-preset-min').forEach(b => {
-                    b.classList.remove('fq-btn-accent');
+                    b.classList.remove('fq-btn-ember', 'py-1', 'px-3');
                     b.classList.add('fq-btn-ghost');
                 });
                 btn.classList.remove('fq-btn-ghost');
-                btn.classList.add('fq-btn-accent');
+                btn.classList.add('fq-btn-ember', 'py-1', 'px-3');
             });
         });
 
