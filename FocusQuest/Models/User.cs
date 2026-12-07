@@ -140,14 +140,14 @@ public class Student : User
             return;
         }
 
-        if (LastValidStudyDate.Value == studyDate)
+        if (studyDate <= LastValidStudyDate.Value)
             return;
 
         if (LastValidStudyDate.Value.AddDays(1) == studyDate)
         {
             CurrentStreak++;
         }
-        else if (studyDate > LastValidStudyDate.Value)
+        else
         {
             CurrentStreak = 1;
         }
