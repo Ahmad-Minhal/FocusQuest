@@ -2,7 +2,9 @@
 @{
     ViewData["Title"] = "Focus Timer Arena";
     var active = Model.ActiveSession;
-    var activeStartIso = active is not null ? active.StartTimeUtc.ToString("O") : "";
+    var activeStartIso = active is not null
+        ? DateTime.SpecifyKind(active.StartTimeUtc, DateTimeKind.Utc).ToString("O")
+        : "";
 }
 
 <!-- Cinematic Molten Hourglass Banner -->
@@ -172,7 +174,7 @@
                                 };
                                 <tr>
                                     <td>
-                                        <div class="fw-semibold">@s.StartTimeUtc.ToLocalTime().ToString("MMM dd, hh:mm tt")</div>
+                                        <div class="fw-semibold">@DateTime.SpecifyKind(s.StartTimeUtc, DateTimeKind.Utc).ToLocalTime().ToString("MMM dd, hh:mm tt")</div>
                                         @if (s.Quest is not null)
                                         {
                                             <div class="text-muted" style="font-size:0.75rem;">@s.Quest.Title</div>
