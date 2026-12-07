@@ -7,13 +7,25 @@ using FocusQuest.Repositories.Interfaces;
 using FocusQuest.Services;
 using FocusQuest.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add MVC controllers, views, and SignalR real-time hubs.
+// Add MVC controllers, REST API controllers, views, Swagger/OpenAPI, and SignalR real-time hubs.
 builder.Services.AddControllersWithViews();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Focus Quest REST API",
+        Version = "v1.0",
+        Description = "Rule-driven gamified study accountability REST API for Courses, Polymorphic Study Quests, Server-Synced Pomodoro Focus Sessions, Exam Bosses, and Weekly Leaderboard."
+    });
+});
 builder.Services.AddSignalR();
 
 // Configure SQLite with Entity Framework Core.
@@ -46,7 +58,7 @@ builder.Services.AddScoped<IRealtimeNotifier, RealtimeNotifier>();
 builder.Services.AddScoped<IMentorService, MentorService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 
-// Configure Cookie Authentication & Role-Based Authorization.
+// Configure Cookie Authentication & Role-Based Authorization (JSON 401/403 for /api/*).
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -56,9 +68,43 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.SlidingExpiration = true;
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Events = new CookieAuthenticationEvents
+        {
+            OnRedirectToLogin = ctx =>
+            {
+                if (ctx.Request.Path.StartsWithSegments("/api"))
+                {
+                    ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    ctx.Response.ContentType = "application/json";
+                    return ctx.Response.WriteAsync("{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Authentication required. Sign in via POST /api/auth/login.\"}");
+                }
+
+                ctx.Response.Redirect(ctx.RedirectUri);
+                return Task.CompletedTask;
+            },
+            OnRedirectToAccessDenied = ctx =>
+            {
+                if (ctx.Request.Path.StartsWithSegments("/api"))
+                {
+                    ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    ctx.Response.ContentType = "application/json";
+                    return ctx.Response.WriteAsync("{\"status\":403,\"error\":\"Forbidden\",\"message\":\"Your role is not authorized to access this API endpoint.\"}");
+                }
+
+                ctx.Response.Redirect(ctx.RedirectUri);
+                return Task.CompletedTask;
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 var app = builder.Build();
 
@@ -69,8 +115,19 @@ using (var scope = app.Services.CreateScope())
     db.Database.Migrate();
 }
 
+app.UseForwardedHeaders();
+
 // Global exception handling middleware for friendly errors and database fault protection.
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+// Interactive Swagger / OpenAPI documentation available at /swagger.
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "Focus Quest REST API v1.0");
+    options.DocumentTitle = "Focus Quest API — Swagger UI";
+    options.RoutePrefix = "swagger";
+});
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -78,7 +135,16 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+var runningInContainer = string.Equals(
+    Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+
+if (!runningInContainer && !app.Environment.IsEnvironment("Testing"))
+{
+    app.UseHttpsRedirection();
+}
+
 app.UseStaticFiles();
 
 app.UseRouting();
@@ -86,9 +152,12 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapControllers();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapHub<FocusHub>("/hubs/focus");
 
 app.Run();
+
+public partial class Program { }
