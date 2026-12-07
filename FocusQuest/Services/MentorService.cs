@@ -65,6 +65,7 @@ public class MentorService : IMentorService
 
             var urgentLowBoss = student.ExamBosses.FirstOrDefault(b =>
                 !b.IsDefeated &&
+                b.ExamDateUtc >= utcNow &&
                 (b.ExamDateUtc - utcNow).TotalDays <= 7 &&
                 b.ReadinessPercentage < 50);
 
