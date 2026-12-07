@@ -1400,22 +1400,38 @@ body.fq-mode-public {
 /* Universal Dark Overrides — ZERO White Leaks Anywhere! */
 .text-muted { color: #94a3b8 !important; }
 .text-dark { color: #f8fafc !important; }
+.badge.bg-warning.text-dark,
+.badge.text-bg-warning { color: #0b0d14 !important; font-weight: 700; }
 .text-primary { color: #fb923c !important; }
 .bg-light, .bg-white { background-color: rgba(26, 29, 41, 0.86) !important; color: #f8fafc !important; }
 .border { border-color: rgba(255, 255, 255, 0.1) !important; }
 .list-group-item { background-color: transparent !important; color: #f8fafc !important; border-color: rgba(255, 255, 255, 0.08) !important; }
 .table {
     --bs-table-bg: transparent;
-    --bs-table-color: #e2e8f0;
-    --bs-table-border-color: rgba(255, 255, 255, 0.08);
-    --bs-table-hover-bg: rgba(249, 115, 22, 0.08);
+    --bs-table-color: #f1f5f9;
+    --bs-table-border-color: rgba(255, 255, 255, 0.09);
+    --bs-table-hover-bg: rgba(249, 115, 22, 0.1);
     --bs-table-hover-color: #ffffff;
+    color: #f1f5f9;
 }
-.table-light, .table-light > th, .table-light > td {
-    --bs-table-bg: rgba(255, 255, 255, 0.05) !important;
-    --bs-table-color: #cbd5e1 !important;
-    background-color: rgba(255, 255, 255, 0.05) !important;
-    color: #cbd5e1 !important;
+.table > :not(caption) > * > * {
+    background-color: var(--bs-table-bg);
+    color: var(--bs-table-color);
+    border-bottom-color: var(--bs-table-border-color);
+}
+.table thead th {
+    color: #f8fafc !important;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+}
+.table-light, .table-light > th, .table-light > td,
+.table > thead.table-light > tr > th {
+    --bs-table-bg: rgba(255, 255, 255, 0.06) !important;
+    --bs-table-color: #f8fafc !important;
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    color: #f8fafc !important;
 }
 .table-warning, .table-warning > td {
     --bs-table-bg: rgba(249, 115, 22, 0.16) !important;
