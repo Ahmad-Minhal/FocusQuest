@@ -3,6 +3,17 @@
     ViewData["Title"] = Model.CourseName;
     var defaultDeadline = DateTime.Now.AddDays(3).ToString("yyyy-MM-ddTHH:mm");
     var defaultExamDate = DateTime.Now.AddDays(14).ToString("yyyy-MM-ddTHH:mm");
+
+    var orderedBosses = Model.ExamBosses.OrderBy(b => b.IsDefeated).ThenBy(b => b.ExamDateUtc).ToList();
+    var primaryBoss = orderedBosses.FirstOrDefault();
+    var hasActiveBoss = orderedBosses.Any(b => !b.IsDefeated);
+
+    int.TryParse(TempData["BossStrikeExamId"]?.ToString(), out var strikeExamId);
+    int.TryParse(TempData["BossStrikeDamage"]?.ToString(), out var strikeDamage);
+    int.TryParse(TempData["BossStrikeRemainingHp"]?.ToString(), out var strikeRemainingHp);
+    var strikeQuestType = TempData["BossStrikeQuestType"]?.ToString() ?? "";
+    var strikeDefeated = TempData["BossStrikeDefeated"]?.ToString() == "1";
+    int.TryParse(TempData["BossSpawnedId"]?.ToString(), out var spawnedBossId);
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 fq-reveal" style="--d: 20ms;">
@@ -11,68 +22,199 @@
         <h1 class="h3 fw-bold mb-1 mt-1">@Model.CourseName</h1>
         <p class="text-muted small mb-0">@(string.IsNullOrWhiteSpace(Model.Description) ? "Break this course into topics, quests, and an Exam Boss." : Model.Description)</p>
     </div>
+    <button type="button" id="fqBossSfxToggle" class="btn btn-sm fq-btn-ghost px-3">
+        <i class="bi bi-volume-up-fill text-warning me-1"></i><span>Combat SFX On</span>
+    </button>
 </div>
 
-<!-- Exam Boss Battle Arena Banner for this Course -->
-<section class="fq-dragon-hero-card mb-4 fq-reveal" style="--d: 60ms;">
-    <img src="~/images/boss-dragon.jpg" alt="Course Exam Boss Dragon" class="fq-dragon-hero-img" />
-    <div class="fq-dragon-hero-scrim"></div>
-    <div class="fq-dragon-hero-body">
-        <div class="row align-items-center g-4 position-relative">
-            <div class="col-lg-7">
-                <span class="fq-hero-badge mb-2"><i class="bi bi-fire fq-flame-anim"></i> Course Exam Bosses</span>
-                @if (!Model.ExamBosses.Any())
-                {
-                    <h2 class="h4 fw-bold mb-1">No Exam Boss Spawned Yet</h2>
-                    <p class="small opacity-75 mb-0">
-                        Spawn your upcoming Midterm or Final Exam on the right. Every completed quest and validated Pomodoro session deals blazing damage!
+<!-- Animated Molten Dragon Exam Boss Battle Arena -->
+<section class="fq-boss-arena-shell mb-4 fq-reveal" style="--d: 60ms;"
+         id="fqBossArenaRoot"
+         data-strike-exam-id="@strikeExamId"
+         data-strike-damage="@strikeDamage"
+         data-strike-remaining="@strikeRemainingHp"
+         data-strike-quest-type="@strikeQuestType"
+         data-strike-defeated="@(strikeDefeated ? "1" : "0")"
+         data-spawned-boss-id="@spawnedBossId">
+
+    <div class="row g-4 align-items-stretch">
+        <!-- Left / Center: Live Animated Spawned Exam Boss Dragon -->
+        <div class="col-lg-8">
+            @if (primaryBoss is null)
+            {
+                <div class="fq-boss-empty-stage h-100 d-flex flex-column justify-content-center align-items-center text-center p-4 p-md-5">
+                    <div class="fq-summon-circle-idle mb-3">
+                        <i class="bi bi-fire fs-1 text-warning fq-flame-anim"></i>
+                    </div>
+                    <span class="fq-hero-badge mb-2">SUMMONING CIRCLE READY</span>
+                    <h2 class="h4 fw-bold mb-2">No Exam Boss Spawned Yet</h2>
+                    <p class="small text-muted mb-0" style="max-width: 460px;">
+                        Spawn your upcoming Midterm or Final Exam on the right to summon an animated <strong>100 HP Molten Dragon Boss</strong>. Every completed quest strikes the dragon and drains its HP live!
                     </p>
-                }
-                else
-                {
-                    <div class="d-grid gap-3 mt-2">
-                        @foreach (var boss in Model.ExamBosses.OrderBy(b => b.ExamDateUtc))
-                        {
-                            <div class="fq-glass-panel" data-boss-id="@boss.ExamId">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <div>
-                                        <div class="fw-bold">@boss.ExamTitle</div>
-                                        <div class="small opacity-75">Exam Date: @boss.ExamDateUtc.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</div>
+                </div>
+            }
+            else
+            {
+                <div class="d-grid gap-3">
+                    @foreach (var boss in orderedBosses)
+                    {
+                        var phaseClass = boss.IsDefeated
+                            ? "fq-boss-phase-slain"
+                            : boss.BossHealth <= 25
+                                ? "fq-boss-phase-critical"
+                                : boss.BossHealth <= 59
+                                    ? "fq-boss-phase-wounded"
+                                    : "fq-boss-phase-blazing";
+
+                        var phaseLabel = boss.IsDefeated
+                            ? "DRAGON SLAIN • 100% EXAM READY"
+                            : boss.BossHealth <= 25
+                                ? "CRITICAL PHASE • ALMOST DEFEATED!"
+                                : boss.BossHealth <= 59
+                                    ? "WOUNDED PHASE • KEEP STRIKING!"
+                                    : "BLAZING PHASE • FULL DRAGON GUARD";
+
+                        var isStruckThisLoad = strikeExamId == boss.ExamId && strikeDamage > 0;
+                        var prevHp = isStruckThisLoad ? Math.Min(100, boss.BossHealth + strikeDamage) : boss.BossHealth;
+
+                        <div class="fq-boss-battle-card @phaseClass" data-boss-id="@boss.ExamId">
+                            <div class="row g-3 align-items-center">
+                                <!-- Animated Dragon Entity Stage -->
+                                <div class="col-md-5">
+                                    <div class="fq-boss-dragon-stage @(spawnedBossId == boss.ExamId ? "fq-dragon-spawn" : "")">
+                                        <div class="fq-boss-rune-ring" aria-hidden="true"></div>
+                                        <div class="fq-boss-aura" aria-hidden="true"></div>
+                                        <img src="~/images/boss-dragon.jpg"
+                                             alt="Animated Exam Boss Dragon"
+                                             class="fq-boss-dragon-sprite @(boss.IsDefeated ? "fq-dragon-sprite-slain" : "fq-dragon-sprite-alive")" />
+                                        <div class="fq-boss-sparks" aria-hidden="true">
+                                            <span></span><span></span><span></span><span></span><span></span><span></span>
+                                        </div>
+
+                                        <!-- Floating RPG Combat Damage Popup -->
+                                        <div class="fq-dmg-popup d-none" aria-live="polite"></div>
+
+                                        @if (boss.IsDefeated)
+                                        {
+                                            <div class="fq-boss-slain-overlay">
+                                                <span class="badge bg-success px-3 py-2 rounded-pill shadow-lg fs-6">
+                                                    <i class="bi bi-trophy-fill text-warning me-1"></i>VANQUISHED
+                                                </span>
+                                            </div>
+                                        }
                                     </div>
-                                    @if (boss.IsDefeated)
+                                </div>
+
+                                <!-- Boss Telemetry & Animated RPG HP Drain Bar -->
+                                <div class="col-md-7">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                        <div>
+                                            <span class="fq-boss-phase-pill mb-2 d-inline-flex align-items-center gap-1">
+                                                <i class="bi @(boss.IsDefeated ? "bi-trophy-fill" : "bi-fire fq-flame-anim")"></i>
+                                                <span>@phaseLabel</span>
+                                            </span>
+                                            <h2 class="h4 fw-bold mb-1">@boss.ExamTitle</h2>
+                                            <div class="small text-muted">
+                                                <i class="bi bi-calendar-event me-1 text-warning"></i>
+                                                Exam Date: @DateTime.SpecifyKind(boss.ExamDateUtc, DateTimeKind.Utc).ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")
+                                            </div>
+                                        </div>
+                                        @if (boss.IsDefeated)
+                                        {
+                                            <span class="badge bg-success px-3 py-2 rounded-pill fs-6">
+                                                <i class="bi bi-trophy-fill me-1"></i>0 / 100 HP
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger px-3 py-2 rounded-pill boss-hp-label fq-tabular fs-6">
+                                                @boss.BossHealth / 100 HP
+                                            </span>
+                                        }
+                                    </div>
+
+                                    <!-- RPG Boss HP Bar with Red Trailing Damage Ghost Bar -->
+                                    <div class="mt-3 mb-2">
+                                        <div class="d-flex justify-content-between small mb-1">
+                                            <span class="text-uppercase fw-bold" style="letter-spacing: 0.06em; font-size: 0.7rem; color: #fca5a5;">
+                                                DRAGON HEALTH POINTS
+                                            </span>
+                                            <span class="small">
+                                                Exam Readiness:
+                                                <strong class="text-warning boss-readiness fq-tabular">@boss.ReadinessPercentage%</strong>
+                                            </span>
+                                        </div>
+                                        <div class="fq-boss-hp-track">
+                                            <div class="fq-boss-hp-ghost"
+                                                 style="width: @prevHp%;"
+                                                 data-target-hp="@boss.BossHealth"></div>
+                                            <div class="fq-boss-hp-fill boss-hp-bar @(boss.IsDefeated ? "fq-track-fill-emerald" : boss.BossHealth <= 25 ? "fq-track-fill-crimson" : "fq-track-fill-ember")"
+                                                 data-bar-mode="hp"
+                                                 style="width: @prevHp%;"
+                                                 data-target-hp="@boss.BossHealth"></div>
+                                        </div>
+                                    </div>
+
+                                    @if (isStruckThisLoad)
                                     {
-                                        <span class="badge bg-success px-3 py-2 rounded-pill"><i class="bi bi-trophy-fill me-1"></i>DEFEATED!</span>
+                                        <div class="fq-boss-combat-log mt-3">
+                                            <i class="bi bi-lightning-charge-fill text-warning me-1"></i>
+                                            <strong>@strikeQuestType Strike!</strong> Dealt <strong class="text-danger">-@strikeDamage HP</strong> to @boss.ExamTitle!
+                                            @if (strikeDefeated)
+                                            {
+                                                <span class="text-success fw-bold ms-1">BOSS DEFEATED — +100 Bonus XP &amp; +50 Coins!</span>
+                                            }
+                                        </div>
+                                    }
+                                    else if (!boss.IsDefeated)
+                                    {
+                                        <div class="small text-muted mt-3">
+                                            Complete quests below or finish a linked Pomodoro session to deal blazing damage and lower this dragon&rsquo;s HP to <strong>0</strong>.
+                                        </div>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-danger px-3 py-2 rounded-pill boss-hp-label fq-tabular">@boss.BossHealth / 100 HP</span>
+                                        <div class="small text-success fw-semibold mt-3">
+                                            <i class="bi bi-stars me-1"></i>You conquered this Exam Boss! Readiness is locked at 100%.
+                                        </div>
                                     }
                                 </div>
-                                <div class="fq-track-bar mb-2" style="height: 11px;">
-                                    <div class="fq-shimmer-bar @(boss.IsDefeated ? "fq-track-fill-emerald" : "fq-track-fill-ember") boss-hp-bar"
-                                         style="width: 0%;"
-                                         data-target-width="@(boss.IsDefeated ? 100 : boss.BossHealth)%"></div>
-                                </div>
-                                <div class="small opacity-75">Readiness: <strong class="text-warning boss-readiness fq-tabular">@boss.ReadinessPercentage%</strong></div>
                             </div>
-                        }
-                    </div>
-                }
-            </div>
-            <div class="col-lg-5">
-                <div class="fq-glass-panel">
-                    <h3 class="h6 fw-bold mb-3"><i class="bi bi-plus-lg text-warning me-1"></i>Spawn New Exam Boss (100 HP)</h3>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Right: Spawn New Exam Boss Form -->
+        <div class="col-lg-4">
+            <div class="fq-glass-panel h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="fq-dkpi-chip mb-2 d-inline-block">BOSS FORGE</span>
+                    <h3 class="h6 fw-bold mb-2"><i class="bi bi-plus-circle-fill text-warning me-1"></i>Spawn New Exam Boss (100 HP)</h3>
+                    <p class="small text-muted mb-3">Summon an animated Exam Dragon for your upcoming quiz, midterm, or final exam.</p>
+
                     <form asp-action="CreateExamBoss" method="post">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="CourseId" value="@Model.CourseId" />
                         <div class="mb-2">
-                            <input name="ExamTitle" class="form-control form-control-sm" placeholder="e.g. Final Exam Boss" required />
+                            <label class="form-label small fw-semibold mb-1">Exam Boss Title</label>
+                            <input name="ExamTitle" class="form-control form-control-sm fq-form-control" placeholder="e.g. Final Exam Dragon Boss" required />
                         </div>
                         <div class="mb-3">
-                            <input type="datetime-local" name="ExamDate" value="@defaultExamDate" class="form-control form-control-sm" required />
+                            <label class="form-label small fw-semibold mb-1">Exam Date</label>
+                            <input type="datetime-local" name="ExamDate" value="@defaultExamDate" class="form-control form-control-sm fq-form-control" required />
                         </div>
-                        <button type="submit" class="btn btn-sm fq-btn-ember w-100">Spawn Exam Boss</button>
+                        <button type="submit" class="btn btn-sm fq-btn-ember w-100 py-2">
+                            <i class="bi bi-fire me-1"></i>Summon Exam Boss Dragon
+                        </button>
                     </form>
+                </div>
+
+                <div class="mt-3 pt-3 border-top border-white border-opacity-10 small text-muted">
+                    <div class="d-flex justify-content-between"><span>Reading Strike</span><strong class="text-danger">-8 HP</strong></div>
+                    <div class="d-flex justify-content-between"><span>Revision Strike</span><strong class="text-danger">-12 HP</strong></div>
+                    <div class="d-flex justify-content-between"><span>Practice Strike</span><strong class="text-danger">-18 HP</strong></div>
                 </div>
             </div>
         </div>
@@ -161,7 +303,7 @@
                                             <span class="fw-semibold @(isDone ? "text-decoration-line-through text-muted" : "")">@quest.Title</span>
                                         </div>
                                         <div class="small text-muted mt-1">
-                                            Due: @quest.DeadlineUtc.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")
+                                            Due: @DateTime.SpecifyKind(quest.DeadlineUtc, DateTimeKind.Utc).ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")
                                             &bull; <strong class="text-warning">+@quest.CalculateXp() XP</strong>
                                             &bull; <strong class="text-danger">-@quest.CalculateBossDamage() Boss HP</strong>
                                         </div>
@@ -177,8 +319,15 @@
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="questId" value="@quest.QuestId" />
                                                 <input type="hidden" name="courseId" value="@Model.CourseId" />
-                                                <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold">
-                                                    <i class="bi bi-check2 me-1"></i>Complete
+                                                <button type="submit" class="btn btn-sm @(hasActiveBoss ? "fq-btn-ember" : "btn-success") rounded-pill px-3 fw-semibold">
+                                                    @if (hasActiveBoss)
+                                                    {
+                                                        <i class="bi bi-lightning-charge-fill me-1"></i><span>Strike Boss (-@quest.CalculateBossDamage() HP)</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="bi bi-check2 me-1"></i><span>Complete</span>
+                                                    }
                                                 </button>
                                             </form>
                                         }
@@ -209,9 +358,9 @@
                             <div class="col-md-3">
                                 <label class="form-label small fw-semibold mb-1">Type</label>
                                 <select name="QuestType" class="form-select form-select-sm">
-                                    <option value="Reading">Reading (+15 XP)</option>
-                                    <option value="Practice">Practice (+30 XP)</option>
-                                    <option value="Revision">Revision (+20 XP)</option>
+                                    <option value="Reading">Reading (+15 XP / -8 HP)</option>
+                                    <option value="Practice">Practice (+30 XP / -18 HP)</option>
+                                    <option value="Revision">Revision (+20 XP / -12 HP)</option>
                                 </select>
                             </div>
                             <div class="col-md-3">
@@ -228,3 +377,83 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const sound = window.FocusQuestSound;
+            const sfxToggle = document.getElementById('fqBossSfxToggle');
+            const root = document.getElementById('fqBossArenaRoot');
+
+            function syncSfxBtn() {
+                if (!sfxToggle || !sound) return;
+                const muted = sound.isMuted();
+                sfxToggle.innerHTML = muted
+                    ? '<i class="bi bi-volume-mute-fill text-danger me-1"></i><span>Combat SFX Off</span>'
+                    : '<i class="bi bi-volume-up-fill text-warning me-1"></i><span>Combat SFX On</span>';
+            }
+
+            if (sfxToggle && sound) {
+                sfxToggle.addEventListener('click', () => {
+                    sound.unlockAudio();
+                    sound.setMuted(!sound.isMuted());
+                    syncSfxBtn();
+                });
+                syncSfxBtn();
+            }
+
+            if (!root) return;
+
+            const strikeExamId = parseInt(root.dataset.strikeExamId || "0", 10);
+            const strikeDamage = parseInt(root.dataset.strikeDamage || "0", 10);
+            const strikeQuestType = root.dataset.strikeQuestType || "Practice";
+            const strikeDefeated = root.dataset.strikeDefeated === "1";
+            const spawnedBossId = parseInt(root.dataset.spawnedBossId || "0", 10);
+
+            // Trigger summon roar when a new dragon boss was just spawned
+            if (spawnedBossId > 0 && sound) {
+                setTimeout(() => sound.playBossSpawn(), 180);
+            }
+
+            // Trigger live RPG HP drain + dragon hit shake + floating damage popup when a quest struck the boss
+            if (strikeExamId > 0 && strikeDamage > 0) {
+                const card = root.querySelector(`[data-boss-id="${strikeExamId}"]`);
+                if (card) {
+                    const stage = card.querySelector('.fq-boss-dragon-stage');
+                    const popup = card.querySelector('.fq-dmg-popup');
+                    const fillBar = card.querySelector('.fq-boss-hp-fill');
+                    const ghostBar = card.querySelector('.fq-boss-hp-ghost');
+
+                    setTimeout(() => {
+                        if (stage) {
+                            stage.classList.add('fq-dragon-hit');
+                            setTimeout(() => stage.classList.remove('fq-dragon-hit'), 950);
+                        }
+
+                        if (popup) {
+                            popup.innerHTML = strikeDefeated
+                                ? `<span>-${strikeDamage} HP</span><small>DRAGON SLAIN!</small>`
+                                : `<span>-${strikeDamage} HP</span><small>${strikeQuestType.toUpperCase()} STRIKE</small>`;
+                            popup.classList.remove('d-none');
+                            popup.classList.add('fq-dmg-popup-animate');
+                        }
+
+                        if (fillBar) {
+                            fillBar.style.width = `${fillBar.dataset.targetHp}%`;
+                        }
+                        if (ghostBar) {
+                            setTimeout(() => {
+                                ghostBar.style.width = `${ghostBar.dataset.targetHp}%`;
+                            }, 550);
+                        }
+
+                        if (sound) {
+                            if (strikeDefeated) sound.playBossDefeat();
+                            else sound.playBossHit(strikeQuestType);
+                        }
+                    }, 220);
+                }
+            }
+        })();
+    </script>
+}

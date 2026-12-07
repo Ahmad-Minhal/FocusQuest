@@ -1474,6 +1474,351 @@ body.fq-mode-public {
     border-radius: 0.85rem;
 }
 
+/* ==========================================================================
+   SELECTABLE POMODORO ALARM STUDIO & RINGING ALERT
+   ========================================================================== */
+
+.fq-alarm-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+
+.fq-alarm-chip:hover {
+    border-color: rgba(249, 115, 22, 0.55);
+    color: #ffffff;
+    background: rgba(249, 115, 22, 0.12);
+    transform: translateY(-1px);
+}
+
+.fq-alarm-chip.active {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.9), rgba(249, 115, 22, 0.92));
+    border-color: rgba(251, 191, 36, 0.72);
+    color: #ffffff;
+    box-shadow: 0 8px 22px rgba(234, 88, 12, 0.42);
+}
+
+@keyframes fqAlarmRingPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55), 0 12px 30px rgba(220, 38, 38, 0.35); }
+    50% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0), 0 16px 38px rgba(249, 115, 22, 0.55); }
+}
+
+.fq-alarm-ringing-banner {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.28), rgba(245, 158, 11, 0.24));
+    border: 1px solid rgba(251, 191, 36, 0.65);
+    border-radius: 1rem;
+    padding: 0.85rem 1rem;
+    animation: fqAlarmRingPulse 1.5s ease-in-out infinite;
+}
+
+.fq-timer-complete-pulse {
+    animation: fqTimerHalo 1.2s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   ANIMATED EXAM BOSS DRAGON ARENA & LIVE COMBAT DAMAGE FX
+   ========================================================================== */
+
+.fq-boss-arena-shell {
+    background: radial-gradient(circle at 22% 20%, rgba(220, 38, 38, 0.16), rgba(14, 16, 24, 0.95) 60%);
+    border: 1px solid rgba(249, 115, 22, 0.28);
+    border-radius: var(--fq-radius);
+    padding: 1.4rem;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+}
+
+.fq-boss-empty-stage {
+    background: rgba(15, 17, 26, 0.78);
+    border: 1px dashed rgba(249, 115, 22, 0.32);
+    border-radius: 1.1rem;
+}
+
+.fq-summon-circle-idle {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle, rgba(249, 115, 22, 0.22), rgba(220, 38, 38, 0.06));
+    border: 2px dashed rgba(251, 191, 36, 0.45);
+    animation: fqOrbSpin 18s linear infinite;
+}
+
+.fq-boss-battle-card {
+    background: linear-gradient(145deg, rgba(20, 22, 33, 0.94), rgba(12, 13, 20, 0.98));
+    border: 1px solid rgba(249, 115, 22, 0.34);
+    border-radius: 1.15rem;
+    padding: 1.15rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.fq-boss-phase-critical {
+    border-color: rgba(244, 63, 94, 0.7);
+    box-shadow: 0 0 34px rgba(225, 29, 72, 0.26);
+}
+
+.fq-boss-phase-slain {
+    border-color: rgba(16, 185, 129, 0.58);
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.2);
+}
+
+.fq-boss-phase-pill {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 0.26rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(249, 115, 22, 0.16);
+    border: 1px solid rgba(249, 115, 22, 0.42);
+    color: #fdba74;
+}
+
+.fq-boss-phase-critical .fq-boss-phase-pill {
+    background: rgba(225, 29, 72, 0.22);
+    border-color: rgba(244, 63, 94, 0.65);
+    color: #fda4af;
+}
+
+.fq-boss-phase-slain .fq-boss-phase-pill {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: rgba(16, 185, 129, 0.58);
+    color: #6ee7b7;
+}
+
+.fq-boss-dragon-stage {
+    position: relative;
+    border-radius: 1rem;
+    overflow: hidden;
+    aspect-ratio: 16 / 11;
+    background: #090a10;
+    border: 1px solid rgba(251, 146, 60, 0.32);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), inset 0 0 28px rgba(234, 88, 12, 0.22);
+}
+
+.fq-boss-rune-ring {
+    position: absolute;
+    inset: -24%;
+    background: conic-gradient(from 0deg, transparent 0deg, rgba(249, 115, 22, 0.24) 40deg, transparent 85deg, rgba(251, 191, 36, 0.2) 190deg, transparent 245deg);
+    animation: fqOrbSpin 16s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.fq-boss-aura {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 55% 45%, rgba(249, 115, 22, 0.22), transparent 62%);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.fq-boss-dragon-sprite {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    display: block;
+}
+
+@keyframes fqBossDragonAlive {
+    0%, 100% { transform: scale(1.04) translateY(0px); filter: brightness(1.02) saturate(1.12); }
+    50% { transform: scale(1.11) translateY(-5px); filter: brightness(1.16) saturate(1.28) drop-shadow(0 0 18px rgba(249, 115, 22, 0.45)); }
+}
+
+.fq-dragon-sprite-alive {
+    animation: fqBossDragonAlive 4.2s ease-in-out infinite;
+}
+
+.fq-boss-phase-critical .fq-dragon-sprite-alive {
+    animation: fqBossDragonAlive 2.1s ease-in-out infinite;
+    filter: saturate(1.4) contrast(1.1);
+}
+
+.fq-dragon-sprite-slain {
+    filter: grayscale(0.75) brightness(0.45);
+    transform: scale(1.0);
+}
+
+@keyframes fqDragonSpawnRise {
+    0% { opacity: 0; transform: scale(0.78) translateY(28px); filter: brightness(2.2) saturate(2); }
+    65% { opacity: 1; transform: scale(1.04) translateY(-4px); filter: brightness(1.35); }
+    100% { opacity: 1; transform: scale(1) translateY(0); filter: brightness(1); }
+}
+
+.fq-dragon-spawn {
+    animation: fqDragonSpawnRise 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fqDragonHitShake {
+    0%, 100% { transform: translate(0, 0) scale(1); box-shadow: 0 0 0 rgba(220, 38, 38, 0); }
+    12% { transform: translate(-10px, -4px) rotate(-1.6deg) scale(1.03); box-shadow: 0 0 42px rgba(239, 68, 68, 0.88); }
+    28% { transform: translate(10px, 4px) rotate(1.6deg); box-shadow: 0 0 48px rgba(251, 191, 36, 0.85); }
+    44% { transform: translate(-8px, 3px) rotate(-1deg); }
+    60% { transform: translate(6px, -2px) rotate(1deg); }
+    78% { transform: translate(-3px, 1px); }
+}
+
+.fq-dragon-hit {
+    animation: fqDragonHitShake 0.85s ease-out;
+}
+
+.fq-dragon-hit::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 38%, rgba(254, 240, 138, 0.88) 49%, rgba(239, 68, 68, 0.72) 52%, transparent 64%);
+    z-index: 4;
+    pointer-events: none;
+    animation: fqSlashFade 0.65s ease-out forwards;
+}
+
+@keyframes fqSlashFade {
+    0% { opacity: 1; transform: scale(1.15); }
+    100% { opacity: 0; transform: scale(0.95); }
+}
+
+/* Rising Volcanic Sparks Over Dragon */
+.fq-boss-sparks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    overflow: hidden;
+}
+
+.fq-boss-sparks span {
+    position: absolute;
+    bottom: -10px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fef08a 0%, #f97316 70%, transparent 100%);
+    box-shadow: 0 0 10px #fb923c;
+    animation: fqSparkRise 3.2s linear infinite;
+}
+
+.fq-boss-sparks span:nth-child(1) { left: 14%; animation-delay: 0s; animation-duration: 2.8s; }
+.fq-boss-sparks span:nth-child(2) { left: 30%; animation-delay: 0.7s; animation-duration: 3.4s; }
+.fq-boss-sparks span:nth-child(3) { left: 48%; animation-delay: 1.2s; animation-duration: 2.6s; }
+.fq-boss-sparks span:nth-child(4) { left: 66%; animation-delay: 0.4s; animation-duration: 3.1s; }
+.fq-boss-sparks span:nth-child(5) { left: 80%; animation-delay: 1.6s; animation-duration: 2.9s; }
+.fq-boss-sparks span:nth-child(6) { left: 90%; animation-delay: 0.9s; animation-duration: 3.6s; }
+
+@keyframes fqSparkRise {
+    0% { transform: translateY(0) scale(0.6); opacity: 0; }
+    20% { opacity: 0.95; }
+    100% { transform: translateY(-210px) translateX(18px) scale(1.2); opacity: 0; }
+}
+
+/* Floating RPG Damage Number Popup */
+.fq-dmg-popup {
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    text-align: center;
+}
+
+.fq-dmg-popup span {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: #fef08a;
+    text-shadow: 0 4px 18px rgba(220, 38, 38, 0.95), 0 0 8px #000;
+    line-height: 1;
+}
+
+.fq-dmg-popup small {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #ffffff;
+    background: rgba(220, 38, 38, 0.9);
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    margin-top: 0.25rem;
+}
+
+@keyframes fqDamageFloatUp {
+    0% { opacity: 0; transform: translate(-50%, 10px) scale(0.7); }
+    18% { opacity: 1; transform: translate(-50%, -18px) scale(1.16); }
+    78% { opacity: 1; transform: translate(-50%, -44px) scale(1.0); }
+    100% { opacity: 0; transform: translate(-50%, -68px) scale(0.92); }
+}
+
+.fq-dmg-popup-animate {
+    animation: fqDamageFloatUp 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fq-boss-slain-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.22), rgba(8, 9, 14, 0.55));
+}
+
+/* RPG Boss HP Bar with Trailing Red Ghost Damage Bar */
+.fq-boss-hp-track {
+    position: relative;
+    height: 15px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.fq-boss-hp-ghost {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ef4444, #fbbf24);
+    opacity: 0.72;
+    transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fq-boss-hp-fill {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fq-boss-combat-log {
+    background: rgba(249, 115, 22, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 0.75rem;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.82rem;
+    color: #fef3c7;
+}
+
+.fq-boss-hit-flash {
+    box-shadow: 0 0 38px rgba(249, 115, 22, 0.72) !important;
+}
+
 @media (max-width: 991.98px) {
     .fq-app-viewport { padding: 0; }
     .fq-app-frame { border-radius: 0; border: none; min-height: 100vh; }

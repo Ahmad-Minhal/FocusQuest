@@ -63,6 +63,12 @@ public class QuestController : Controller
             var msg = $"Completed {result.QuestType} Quest '{result.QuestTitle}'! +{result.CreditedXp} XP.";
             if (result.BossResult is not null)
             {
+                TempData["BossStrikeExamId"] = result.BossResult.ExamId.ToString();
+                TempData["BossStrikeDamage"] = result.BossResult.DamageDealt.ToString();
+                TempData["BossStrikeRemainingHp"] = result.BossResult.RemainingHealth.ToString();
+                TempData["BossStrikeQuestType"] = result.QuestType;
+                TempData["BossStrikeDefeated"] = result.BossResult.DefeatedNow ? "1" : "0";
+
                 msg += $" Exam Boss '{result.BossResult.ExamTitle}' took {result.BossResult.DamageDealt} damage ({result.BossResult.RemainingHealth} HP left).";
                 if (result.BossResult.DefeatedNow)
                 {

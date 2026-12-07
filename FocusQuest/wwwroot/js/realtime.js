@@ -55,20 +55,36 @@
             const readiness = card.querySelector(".boss-readiness");
 
             if (bar) {
-                bar.style.width = `${data.isDefeated ? 100 : data.readinessPercentage}%`;
+                const mode = bar.dataset.barMode || "readiness";
+                const pct = mode === "hp"
+                    ? (data.isDefeated ? 0 : data.remainingHealth)
+                    : (data.isDefeated ? 100 : data.readinessPercentage);
+                bar.style.width = `${pct}%`;
                 if (data.isDefeated) {
                     bar.classList.add("fq-track-fill-emerald", "fq-boss-bar-defeated");
                 }
             }
             if (label) {
-                label.textContent = data.isDefeated ? "SLAIN" : `${data.remainingHealth} HP`;
+                label.textContent = data.isDefeated ? "SLAIN" : `${data.remainingHealth} / 100 HP`;
                 if (data.isDefeated) {
                     label.classList.remove("bg-danger");
                     label.classList.add("bg-success");
                 }
             }
             if (readiness) {
-                readiness.textContent = `${data.readinessPercentage}% Ready`;
+                readiness.textContent = `${data.readinessPercentage}%`;
+            }
+
+            const dragonStage = card.querySelector(".fq-boss-dragon-stage");
+            if (dragonStage) {
+                dragonStage.classList.remove("fq-dragon-hit");
+                void dragonStage.offsetWidth;
+                dragonStage.classList.add("fq-dragon-hit");
+                setTimeout(() => dragonStage.classList.remove("fq-dragon-hit"), 950);
+            }
+            if (window.FocusQuestSound) {
+                if (data.isDefeated) window.FocusQuestSound.playBossDefeat();
+                else window.FocusQuestSound.playBossHit("Practice");
             }
 
             card.classList.add("fq-boss-hit-flash");

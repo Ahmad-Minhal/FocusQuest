@@ -19,17 +19,63 @@
                     <span>SERVER-SYNCED POMODORO &bull; @Model.Rules.MinSessionMinutes&ndash;@Model.Rules.MaxSessionMinutes MIN &bull; @Model.Rules.MinSessionCompletionPercent% RULE</span>
                 </div>
                 <h1 class="h2 fw-bold mb-2">Molten Focus Arena</h1>
-                <p class="small mb-0" style="color: rgba(248, 250, 252, 0.78); max-width: 540px;">
-                    Every second is anchored on server timestamps. Refreshing cannot cheat time — complete at least @Model.Rules.MinSessionCompletionPercent% to forge XP, Study Coins, Streak &amp; Boss damage.
+                <p class="small mb-0" style="color: rgba(248, 250, 252, 0.78); max-width: 560px;">
+                    Every second is anchored on server timestamps with selectable completion alarms. Complete at least @Model.Rules.MinSessionCompletionPercent% to forge XP, Study Coins, Streak &amp; Exam Boss damage.
                 </p>
             </div>
         </div>
     </div>
 </section>
 
+<!-- Selectable Multi-Sound Completion Alarm Studio -->
+<section class="fq-card fq-spotlight p-4 mb-4 fq-reveal" style="--d: 75ms;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h2 class="h6 fw-bold mb-0"><i class="bi bi-volume-up-fill text-warning me-2"></i>Completion Alarm Studio (5 Custom Tones)</h2>
+            <div class="small text-muted">Choose the alarm sound that rings automatically when your Pomodoro timer reaches 00:00 (plus an 80% validation chime).</div>
+        </div>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2 fq-subsurface px-3 py-1">
+                <i class="bi bi-volume-down text-warning"></i>
+                <input type="range" id="fqAlarmVolume" min="0.1" max="1" step="0.05" value="0.75"
+                       class="form-range" style="width: 90px;" aria-label="Alarm volume" />
+            </div>
+            <button type="button" id="fqTestAlarmBtn" class="btn btn-sm fq-btn-ember px-3">
+                <i class="bi bi-play-circle-fill me-1"></i>Test Alarm
+            </button>
+            <button type="button" id="fqMuteAlarmBtn" class="btn btn-sm fq-btn-ghost px-3">
+                <i class="bi bi-volume-up me-1"></i><span>Sound On</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="fqAlarmPresetGrid" class="d-flex flex-wrap gap-2">
+        <button type="button" class="fq-alarm-chip" data-alarm-id="dragon-horn">
+            <i class="bi bi-fire"></i>
+            <span>Dragon War Horn</span>
+        </button>
+        <button type="button" class="fq-alarm-chip" data-alarm-id="crystal-bell">
+            <i class="bi bi-bell-fill"></i>
+            <span>Arcane Crystal Bell</span>
+        </button>
+        <button type="button" class="fq-alarm-chip" data-alarm-id="digital-beep">
+            <i class="bi bi-alarm-fill"></i>
+            <span>Classic Pomodoro</span>
+        </button>
+        <button type="button" class="fq-alarm-chip" data-alarm-id="victory-fanfare">
+            <i class="bi bi-trophy-fill"></i>
+            <span>Victory Fanfare</span>
+        </button>
+        <button type="button" class="fq-alarm-chip" data-alarm-id="zen-gong">
+            <i class="bi bi-bullseye"></i>
+            <span>Zen Temple Gong</span>
+        </button>
+    </div>
+</section>
+
 <div class="row g-4">
     <!-- Left: Interactive Circular Molten SVG Timer Arena -->
-    <div class="col-lg-6 fq-reveal" style="--d: 100ms;">
+    <div class="col-lg-6 fq-reveal" style="--d: 110ms;">
         <div class="fq-arena text-center h-100 d-flex flex-column justify-content-center">
             @if (active is not null)
             {
@@ -38,6 +84,22 @@
                         <span class="fq-live-dot"></span>
                         <span>SERVER-SYNCED LIVE SESSION</span>
                     </span>
+                </div>
+
+                <!-- Live Ringing Alarm Banner (auto-appears at 00:00) -->
+                <div id="fqAlarmRingingBanner" class="d-none fq-alarm-ringing-banner mb-3">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-2 text-start">
+                            <i class="bi bi-bell-fill fs-5 text-warning fq-flame-anim"></i>
+                            <div>
+                                <div class="fw-bold small text-white">Time&rsquo;s Up! Focus Session Complete</div>
+                                <div class="small" style="color: #fde68a;">Click <strong>Finish &amp; Validate</strong> to claim your XP, Coins, Streak &amp; Boss damage!</div>
+                            </div>
+                        </div>
+                        <button type="button" id="fqStopAlarmBtn" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3">
+                            <i class="bi bi-stop-circle-fill me-1"></i>Stop Alarm
+                        </button>
+                    </div>
                 </div>
 
                 <div class="fq-timer-ring-wrap mb-3"
@@ -74,14 +136,14 @@
                 }
 
                 <div class="d-flex justify-content-center flex-wrap gap-2 mt-2">
-                    <form asp-action="Complete" method="post">
+                    <form asp-action="Complete" method="post" id="fqFinishForm">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="sessionId" value="@active.SessionId" />
                         <button type="submit" class="btn fq-btn-ember px-4 py-2">
                             <i class="bi bi-check-circle-fill me-1"></i>Finish &amp; Validate
                         </button>
                     </form>
-                    <form asp-action="Abandon" method="post" onsubmit="return confirm('Abandon session? You will earn 0 XP and 0 coins.');">
+                    <form asp-action="Abandon" method="post" onsubmit="if(window.FocusQuestSound) window.FocusQuestSound.stopAlarmLoop(); return confirm('Abandon session? You will earn 0 XP and 0 coins.');">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="sessionId" value="@active.SessionId" />
                         <button type="submit" class="btn btn-outline-danger rounded-3 px-4 py-2">
@@ -102,7 +164,7 @@
                         Choose a duration between @Model.Rules.MinSessionMinutes and @Model.Rules.MaxSessionMinutes minutes and optionally link an active quest to strike its Exam Boss.
                     </p>
 
-                    <form asp-action="Start" method="post" class="text-start fq-glass-panel">
+                    <form asp-action="Start" method="post" class="text-start fq-glass-panel" id="fqStartFocusForm">
                         @Html.AntiForgeryToken()
 
                         <div class="mb-3">
@@ -197,49 +259,154 @@
 
 @section Scripts {
     <script>
-        document.querySelectorAll('.fq-preset-min').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.getElementById('fqPlannedMinutes').value = btn.dataset.min;
-                document.querySelectorAll('.fq-preset-min').forEach(b => {
-                    b.classList.remove('fq-btn-ember', 'py-1', 'px-3');
-                    b.classList.add('fq-btn-ghost');
+        (function () {
+            const sound = window.FocusQuestSound;
+
+            // 1. Duration Preset Buttons
+            document.querySelectorAll('.fq-preset-min').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('fqPlannedMinutes').value = btn.dataset.min;
+                    document.querySelectorAll('.fq-preset-min').forEach(b => {
+                        b.classList.remove('fq-btn-ember', 'py-1', 'px-3');
+                        b.classList.add('fq-btn-ghost');
+                    });
+                    btn.classList.remove('fq-btn-ghost');
+                    btn.classList.add('fq-btn-ember', 'py-1', 'px-3');
                 });
-                btn.classList.remove('fq-btn-ghost');
-                btn.classList.add('fq-btn-ember', 'py-1', 'px-3');
             });
-        });
 
-        const timerEl = document.getElementById('fqActiveTimer');
-        if (timerEl) {
-            const startMs = Date.parse(timerEl.dataset.startUtc);
-            const plannedSec = parseInt(timerEl.dataset.plannedMin, 10) * 60;
-            const minPercent = parseInt(timerEl.dataset.minPercent, 10);
-            const circumference = 2 * Math.PI * 96;
-            const circle = document.getElementById('fqTimerProgressCircle');
-            const digits = document.getElementById('fqTimerDigits');
-            const pctLabel = document.getElementById('fqTimerPercent');
-            const validBadge = document.getElementById('fqTimerValidBadge');
+            // 2. Selectable Alarm Studio Controls
+            const chips = document.querySelectorAll('.fq-alarm-chip');
+            const volumeSlider = document.getElementById('fqAlarmVolume');
+            const testBtn = document.getElementById('fqTestAlarmBtn');
+            const muteBtn = document.getElementById('fqMuteAlarmBtn');
+            const stopAlarmBtn = document.getElementById('fqStopAlarmBtn');
+            const ringingBanner = document.getElementById('fqAlarmRingingBanner');
 
-            function updateTimer() {
-                const elapsedSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
-                const remainingSec = Math.max(0, plannedSec - elapsedSec);
-                const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
-                const secs = String(remainingSec % 60).padStart(2, '0');
-                const progressRatio = Math.min(1, elapsedSec / plannedSec);
-                const pct = Math.min(100, Math.floor(progressRatio * 100));
-
-                digits.textContent = `${mins}:${secs}`;
-                pctLabel.textContent = `${pct}% completed`;
-                circle.style.strokeDashoffset = (circumference * (1 - progressRatio)).toFixed(2);
-
-                if (pct >= minPercent) {
-                    validBadge.className = 'badge bg-success rounded-pill mt-2';
-                    validBadge.textContent = 'Eligible for XP & Streak!';
+            function syncAlarmUI() {
+                if (!sound) return;
+                const activeId = sound.getSelectedAlarm();
+                chips.forEach(chip => {
+                    chip.classList.toggle('active', chip.dataset.alarmId === activeId);
+                });
+                if (volumeSlider) volumeSlider.value = String(sound.getVolume());
+                if (muteBtn) {
+                    const muted = sound.isMuted();
+                    muteBtn.innerHTML = muted
+                        ? '<i class="bi bi-volume-mute-fill text-danger me-1"></i><span>Muted</span>'
+                        : '<i class="bi bi-volume-up-fill text-success me-1"></i><span>Sound On</span>';
                 }
             }
 
-            updateTimer();
-            setInterval(updateTimer, 1000);
-        }
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    if (!sound) return;
+                    sound.unlockAudio();
+                    sound.setSelectedAlarm(chip.dataset.alarmId);
+                    syncAlarmUI();
+                    sound.playAlarm(chip.dataset.alarmId, true);
+                });
+            });
+
+            if (volumeSlider && sound) {
+                volumeSlider.addEventListener('input', () => {
+                    sound.setVolume(parseFloat(volumeSlider.value));
+                });
+            }
+
+            if (testBtn && sound) {
+                testBtn.addEventListener('click', () => {
+                    sound.unlockAudio();
+                    sound.playAlarm(sound.getSelectedAlarm(), true);
+                });
+            }
+
+            if (muteBtn && sound) {
+                muteBtn.addEventListener('click', () => {
+                    sound.setMuted(!sound.isMuted());
+                    syncAlarmUI();
+                });
+            }
+
+            if (stopAlarmBtn && sound) {
+                stopAlarmBtn.addEventListener('click', () => {
+                    sound.stopAlarmLoop();
+                    if (ringingBanner) ringingBanner.classList.add('d-none');
+                    document.title = 'Focus Timer Arena — FocusQuest';
+                });
+            }
+
+            const startForm = document.getElementById('fqStartFocusForm');
+            if (startForm && sound) {
+                startForm.addEventListener('submit', () => sound.unlockAudio());
+            }
+
+            const finishForm = document.getElementById('fqFinishForm');
+            if (finishForm && sound) {
+                finishForm.addEventListener('submit', () => sound.stopAlarmLoop());
+            }
+
+            syncAlarmUI();
+
+            // 3. Server-Synced Live Pomodoro Timer + Automatic Completion Alarm
+            const timerEl = document.getElementById('fqActiveTimer');
+            if (timerEl) {
+                const startMs = Date.parse(timerEl.dataset.startUtc);
+                const plannedSec = parseInt(timerEl.dataset.plannedMin, 10) * 60;
+                const minPercent = parseInt(timerEl.dataset.minPercent, 10);
+                const circumference = 2 * Math.PI * 96;
+                const circle = document.getElementById('fqTimerProgressCircle');
+                const digits = document.getElementById('fqTimerDigits');
+                const pctLabel = document.getElementById('fqTimerPercent');
+                const validBadge = document.getElementById('fqTimerValidBadge');
+                const originalTitle = document.title;
+
+                let thresholdChimed = false;
+                let completionAlarmFired = false;
+
+                function updateTimer() {
+                    const elapsedSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+                    const remainingSec = Math.max(0, plannedSec - elapsedSec);
+                    const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+                    const secs = String(remainingSec % 60).padStart(2, '0');
+                    const progressRatio = Math.min(1, elapsedSec / plannedSec);
+                    const pct = Math.min(100, Math.floor(progressRatio * 100));
+
+                    digits.textContent = `${mins}:${secs}`;
+                    pctLabel.textContent = `${pct}% completed`;
+                    circle.style.strokeDashoffset = (circumference * (1 - progressRatio)).toFixed(2);
+
+                    if (remainingSec > 0) {
+                        document.title = `${mins}:${secs} — Focus Arena`;
+                    }
+
+                    if (pct >= minPercent) {
+                        validBadge.className = 'badge bg-success rounded-pill mt-2';
+                        validBadge.textContent = 'Eligible for XP & Streak!';
+
+                        if (!thresholdChimed && remainingSec > 0) {
+                            thresholdChimed = true;
+                            if (sound) sound.playThresholdChime();
+                        }
+                    }
+
+                    if (remainingSec === 0 && !completionAlarmFired) {
+                        completionAlarmFired = true;
+                        document.title = "🔔 Time's Up! — FocusQuest";
+                        timerEl.classList.add('fq-timer-complete-pulse');
+                        if (ringingBanner) ringingBanner.classList.remove('d-none');
+
+                        if (sound) {
+                            sound.startAlarmLoop(sound.getSelectedAlarm(), () => {
+                                document.title = originalTitle;
+                            });
+                        }
+                    }
+                }
+
+                updateTimer();
+                setInterval(updateTimer, 1000);
+            }
+        })();
     </script>
 }

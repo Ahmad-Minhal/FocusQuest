@@ -95,8 +95,9 @@ public class CourseController : Controller
         try
         {
             var examUtc = DateTime.SpecifyKind(model.ExamDate, DateTimeKind.Local).ToUniversalTime();
-            await _courseService.CreateExamBossAsync(model.CourseId, studentId, model.ExamTitle, examUtc);
+            var spawnedBoss = await _courseService.CreateExamBossAsync(model.CourseId, studentId, model.ExamTitle, examUtc);
             TempData["SuccessMessage"] = $"Exam Boss '{model.ExamTitle}' spawned with 100 HP!";
+            TempData["BossSpawnedId"] = spawnedBoss.ExamId.ToString();
         }
         catch (ValidationException ex)
         {
