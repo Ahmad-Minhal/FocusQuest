@@ -51,6 +51,16 @@ public class AdminService : IAdminService
 
     public async Task<SystemRuleConfig> UpdateRulesAsync(int adminId, UpdateRulesViewModel model)
     {
+        if (model.DailyXpCap is < 50 or > 5000)
+            throw new ValidationException(
+                "Daily XP cap must be between 50 and 5000 XP.",
+                nameof(model.DailyXpCap));
+
+        if (model.MinSessionMinutes < 5 || model.MaxSessionMinutes > 180)
+            throw new ValidationException(
+                "Pomodoro session limits must stay within 5 to 180 minutes.",
+                nameof(model.MinSessionMinutes));
+
         if (model.MinSessionMinutes >= model.MaxSessionMinutes)
             throw new ValidationException(
                 "Minimum Pomodoro duration must be strictly less than maximum duration.",
@@ -60,6 +70,21 @@ public class AdminService : IAdminService
             throw new ValidationException(
                 "Minimum session completion percentage must be between 50% and 100%.",
                 nameof(model.MinSessionCompletionPercent));
+
+        if (model.MaxFailedLoginAttempts is < 3 or > 15)
+            throw new ValidationException(
+                "Max failed login attempts must be between 3 and 15.",
+                nameof(model.MaxFailedLoginAttempts));
+
+        if (model.LockoutMinutes is < 1 or > 120)
+            throw new ValidationException(
+                "Lockout duration must be between 1 and 120 minutes.",
+                nameof(model.LockoutMinutes));
+
+        if (model.BossDefeatBonusXp < 0 || model.BossDefeatBonusCoins < 0)
+            throw new ValidationException(
+                "Boss defeat bonuses cannot be negative.",
+                nameof(model.BossDefeatBonusXp));
 
         var config = await _adminRepository.GetRuleConfigAsync();
         config.DailyXpCap = model.DailyXpCap;

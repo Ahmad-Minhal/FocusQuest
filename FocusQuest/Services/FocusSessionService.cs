@@ -66,6 +66,11 @@ public class FocusSessionService : IFocusSessionService
             var quest = await _questRepository.GetByIdWithTopicAndCourseAsync(questId.Value);
             if (quest is null || quest.Topic?.Course is null || quest.Topic.Course.UserId != studentId)
                 throw new RecordNotFoundException("StudyQuest", questId.Value);
+
+            if (quest.Status == QuestStatus.Completed)
+                throw new RuleViolationException(
+                    "Cannot link a new focus session to a quest that is already completed.",
+                    "QUEST_ALREADY_COMPLETED");
         }
 
         var session = new FocusSession
