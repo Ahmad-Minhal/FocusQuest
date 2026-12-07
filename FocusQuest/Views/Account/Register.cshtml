@@ -48,32 +48,40 @@
                 <div asp-validation-summary="ModelOnly" class="alert fq-alert fq-alert-danger py-2 small mb-3" role="alert"></div>
 
                 <div class="fq-dragon-field">
-                    <i class="bi bi-person fq-dragon-field-ico"></i>
-                    <input asp-for="Name" class="fq-dragon-input" placeholder="Full Name (e.g. Ahmad Minhal)" />
+                    <div class="fq-dragon-input-wrap">
+                        <i class="bi bi-person fq-dragon-field-ico"></i>
+                        <input asp-for="Name" class="fq-dragon-input" placeholder="Full Name (e.g. Ahmad Minhal)" />
+                    </div>
                     <span asp-validation-for="Name" class="text-danger small d-block mt-1"></span>
                 </div>
 
                 <div class="fq-dragon-field">
-                    <i class="bi bi-at fq-dragon-field-ico"></i>
-                    <input asp-for="Email" class="fq-dragon-input" placeholder="University Email" autocomplete="email" />
+                    <div class="fq-dragon-input-wrap">
+                        <i class="bi bi-at fq-dragon-field-ico"></i>
+                        <input asp-for="Email" class="fq-dragon-input" placeholder="University Email" autocomplete="email" />
+                    </div>
                     <span asp-validation-for="Email" class="text-danger small d-block mt-1"></span>
                 </div>
 
                 <div class="fq-dragon-field">
-                    <i class="bi bi-shield-check fq-dragon-field-ico"></i>
-                    <select asp-for="Role" class="fq-dragon-select">
-                        <option value="Student">Student Account</option>
-                        <option value="Mentor">Mentor (Teacher / Class Rep)</option>
-                        @if (allowFirstAdmin)
-                        {
-                            <option value="Admin">Administrator (Initial Setup)</option>
-                        }
-                    </select>
+                    <div class="fq-dragon-input-wrap">
+                        <i class="bi bi-shield-check fq-dragon-field-ico"></i>
+                        <select asp-for="Role" class="fq-dragon-select">
+                            <option value="Student">Student Account</option>
+                            <option value="Mentor">Mentor (Teacher / Class Rep)</option>
+                            @if (allowFirstAdmin)
+                            {
+                                <option value="Admin">Administrator (Initial Setup)</option>
+                            }
+                        </select>
+                    </div>
                 </div>
 
                 <div class="fq-dragon-field">
-                    <i class="bi bi-lock fq-dragon-field-ico"></i>
-                    <input asp-for="Password" id="fqPasswordInput" class="fq-dragon-input" placeholder="Strong Password (8+ chars, A-Z, 0-9)" autocomplete="new-password" />
+                    <div class="fq-dragon-input-wrap">
+                        <i class="bi bi-lock fq-dragon-field-ico"></i>
+                        <input asp-for="Password" id="fqPasswordInput" class="fq-dragon-input" placeholder="Strong Password (8+ chars, A-Z, 0-9)" autocomplete="new-password" />
+                    </div>
                     <div class="fq-password-meter">
                         <div id="fqPasswordMeterFill" class="fq-password-meter-fill"></div>
                     </div>
@@ -84,8 +92,10 @@
                 </div>
 
                 <div class="fq-dragon-field mb-4">
-                    <i class="bi bi-lock-fill fq-dragon-field-ico"></i>
-                    <input asp-for="ConfirmPassword" class="fq-dragon-input" placeholder="Confirm Password" autocomplete="new-password" />
+                    <div class="fq-dragon-input-wrap">
+                        <i class="bi bi-lock-fill fq-dragon-field-ico"></i>
+                        <input asp-for="ConfirmPassword" class="fq-dragon-input" placeholder="Confirm Password" autocomplete="new-password" />
+                    </div>
                     <span asp-validation-for="ConfirmPassword" class="text-danger small d-block mt-1"></span>
                 </div>
 

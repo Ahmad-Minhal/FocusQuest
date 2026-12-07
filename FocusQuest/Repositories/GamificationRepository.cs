@@ -98,6 +98,16 @@ public class GamificationRepository : IGamificationRepository
             .Take(take)
             .ToListAsync();
 
+    public Task<List<Notification>> GetUnreadMentorAlertsAsync(int studentId) =>
+        _db.Notifications
+            .Where(n =>
+                n.UserId == studentId &&
+                !n.IsRead &&
+                (n.Category == "MentorMessage" || n.Category == "MentorChallenge"))
+            .OrderByDescending(n => n.CreatedAtUtc)
+            .Take(10)
+            .ToListAsync();
+
     public Task<bool> NotificationExistsAsync(int userId, string title, DateTime sinceUtc) =>
         _db.Notifications.AnyAsync(n => n.UserId == userId && n.Title == title && n.CreatedAtUtc >= sinceUtc);
 
@@ -107,6 +117,21 @@ public class GamificationRepository : IGamificationRepository
     {
         var unread = await _db.Notifications
             .Where(n => n.UserId == userId && !n.IsRead)
+            .ToListAsync();
+
+        foreach (var notification in unread)
+        {
+            notification.IsRead = true;
+        }
+    }
+
+    public async Task MarkMentorAlertsReadAsync(int studentId)
+    {
+        var unread = await _db.Notifications
+            .Where(n =>
+                n.UserId == studentId &&
+                !n.IsRead &&
+                (n.Category == "MentorMessage" || n.Category == "MentorChallenge"))
             .ToListAsync();
 
         foreach (var notification in unread)

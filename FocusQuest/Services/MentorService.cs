@@ -133,6 +133,27 @@ public class MentorService : IMentorService
             targetXp,
             endDateUtc);
 
+        // Persist an unread popup notification for every Student so they receive it with sound when opening their account.
+        var allUsers = await _userRepository.GetAllUsersAsync();
+        var utcNow = DateTime.UtcNow;
+        var notifTitle = Truncate($"New Challenge by {mentorName}: {challenge.Title}", 150);
+        var descSuffix = string.IsNullOrWhiteSpace(challenge.Description) ? "" : $" — {challenge.Description}";
+        var notifBody = Truncate($"Target: {challenge.TargetXp} XP{descSuffix}", 500);
+
+        foreach (var student in allUsers.OfType<Student>())
+        {
+            await _gamificationRepository.AddNotificationAsync(new Notification
+            {
+                UserId = student.UserId,
+                Title = notifTitle,
+                Message = notifBody,
+                Category = "MentorChallenge",
+                IsRead = false,
+                CreatedAtUtc = utcNow
+            });
+        }
+        await _gamificationRepository.SaveChangesAsync();
+
         await _realtimeNotifier.NotifyNewChallengeAsync(mentorName, challenge.Title, challenge.TargetXp);
         return challenge;
     }
@@ -149,18 +170,41 @@ public class MentorService : IMentorService
         if (string.IsNullOrWhiteSpace(message))
             throw new ValidationException("Announcement message is required.", nameof(message));
 
+        var utcNow = DateTime.UtcNow;
         var announcement = new Announcement
         {
             MentorId = mentorId,
             Title = title.Trim(),
             Message = message.Trim(),
-            CreatedAtUtc = DateTime.UtcNow
+            CreatedAtUtc = utcNow
         };
 
         await _gamificationRepository.AddAnnouncementAsync(announcement);
+
+        // Persist an unread popup notification for every Student so they get a popup + sound upon login as well as live.
+        var allUsers = await _userRepository.GetAllUsersAsync();
+        var notifTitle = Truncate($"Message from Mentor {mentorName}: {announcement.Title}", 150);
+        var notifBody = Truncate(announcement.Message, 500);
+
+        foreach (var student in allUsers.OfType<Student>())
+        {
+            await _gamificationRepository.AddNotificationAsync(new Notification
+            {
+                UserId = student.UserId,
+                Title = notifTitle,
+                Message = notifBody,
+                Category = "MentorMessage",
+                IsRead = false,
+                CreatedAtUtc = utcNow
+            });
+        }
+
         await _gamificationRepository.SaveChangesAsync();
 
         await _realtimeNotifier.NotifyClassAnnouncementAsync(mentorName, announcement.Title, announcement.Message);
         return announcement;
     }
+
+    private static string Truncate(string value, int maxLength) =>
+        value.Length <= maxLength ? value : value[..(maxLength - 3)] + "...";
 }

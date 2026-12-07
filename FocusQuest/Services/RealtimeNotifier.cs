@@ -60,11 +60,12 @@ public class RealtimeNotifier : IRealtimeNotifier
     {
         return _hubContext.Clients
             .Group(FocusHub.LeaderboardGroup)
-            .SendAsync("ReceiveToast", new
+            .SendAsync("NewChallenge", new
             {
-                title = $"New Mentor Challenge by {mentorName}",
-                message = $"{challengeTitle} (Target: {targetXp} XP)",
-                variant = "gold"
+                mentorName,
+                challengeTitle,
+                targetXp,
+                timestampUtc = DateTime.UtcNow
             });
     }
 }

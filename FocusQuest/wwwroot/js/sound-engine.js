@@ -277,6 +277,69 @@
         playTone(ctx, master, 1174.66, 0.65, 0.9, "sine", 0.22);
     }
 
+    function playMentorMessageSound() {
+        if (isMuted()) return false;
+        const ctx = getContext();
+        if (!ctx) return false;
+        const master = createMaster(ctx);
+
+        // Bright three-note rising notification chime (E5 -> A5 -> C#6)
+        playTone(ctx, master, 659.25, 0.00, 0.28, "sine", 0.34);
+        playTone(ctx, master, 880.00, 0.14, 0.32, "sine", 0.38);
+        playTone(ctx, master, 1108.73, 0.28, 0.65, "triangle", 0.34);
+        playTone(ctx, master, 1318.51, 0.28, 0.55, "sine", 0.18);
+        return ctx.state === "running";
+    }
+
+    function playNewChallengeSound() {
+        if (isMuted()) return false;
+        const ctx = getContext();
+        if (!ctx) return false;
+        const master = createMaster(ctx);
+
+        // Heroic quest-challenge summon fanfare (D4 -> F#4 -> A4 -> D5)
+        playFilteredBrass(ctx, master, 293.66, 0.00, 0.18, 0.34);
+        playFilteredBrass(ctx, master, 369.99, 0.15, 0.18, 0.34);
+        playFilteredBrass(ctx, master, 440.00, 0.30, 0.22, 0.38);
+        playFilteredBrass(ctx, master, 587.33, 0.50, 0.85, 0.44);
+        playTone(ctx, master, 1174.66, 0.52, 0.70, "sine", 0.24);
+        return ctx.state === "running";
+    }
+
+    // Attempts immediate playback; if browser autoplay policy holds AudioContext suspended on fresh page load,
+    // automatically plays on the very first user gesture so sound is never silently lost.
+    function playWhenReady(playFn) {
+        if (isMuted() || typeof playFn !== "function") return;
+        const ctx = getContext();
+        if (!ctx) return;
+
+        if (ctx.state === "running") {
+            playFn();
+            return;
+        }
+
+        ctx.resume().then(() => {
+            if (ctx.state === "running") {
+                playFn();
+            }
+        }).catch(() => {});
+
+        let fired = false;
+        function fallback() {
+            if (fired) return;
+            fired = true;
+            ["pointerdown", "keydown", "click"].forEach((e) => document.removeEventListener(e, fallback));
+            const c = getContext();
+            if (c) {
+                c.resume().then(() => playFn()).catch(() => {});
+            }
+        }
+
+        if (ctx.state !== "running") {
+            ["pointerdown", "keydown", "click"].forEach((e) => document.addEventListener(e, fallback, { passive: true }));
+        }
+    }
+
     global.FocusQuestSound = {
         presets: ALARM_PRESETS,
         unlockAudio,
@@ -292,6 +355,9 @@
         playThresholdChime,
         playBossHit,
         playBossSpawn,
-        playBossDefeat
+        playBossDefeat,
+        playMentorMessageSound,
+        playNewChallengeSound,
+        playWhenReady
     };
 })(window);

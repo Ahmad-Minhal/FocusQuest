@@ -31,9 +31,11 @@ public interface IGamificationRepository
 
     // Notifications
     Task<List<Notification>> GetNotificationsForUserAsync(int userId, int take = 25);
+    Task<List<Notification>> GetUnreadMentorAlertsAsync(int studentId);
     Task<bool> NotificationExistsAsync(int userId, string title, DateTime sinceUtc);
     Task AddNotificationAsync(Notification notification);
     Task MarkAllNotificationsReadAsync(int userId);
+    Task MarkMentorAlertsReadAsync(int studentId);
 
     Task SaveChangesAsync();
 }

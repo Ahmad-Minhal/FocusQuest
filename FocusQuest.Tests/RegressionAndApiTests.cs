@@ -105,6 +105,41 @@ public class RegressionAndApiTests
     }
 
     [Fact]
+    public async Task MentorAlerts_PostMessageAndChallenge_PersistUnreadPopupsForStudents()
+    {
+        using var harness = new TestServiceHarness();
+        var student = await harness.CreateStudentAsync("PopUp Scholar", "popup@bahria.edu.pk");
+        var mentor = await harness.CreateMentorAsync("Engr. Saad", "saad@bahria.edu.pk");
+
+        await harness.MentorService.PostAnnouncementAsync(
+            mentor.UserId,
+            mentor.Name,
+            "Final Viva Reminder",
+            "Bring laptops fully charged for live Focus Quest demo.");
+
+        await harness.MentorService.PublishChallengeAsync(
+            mentor.UserId,
+            mentor.Name,
+            "Finals 200 XP Sprint",
+            "Complete quests before midnight!",
+            200,
+            DateTime.UtcNow.AddDays(3));
+
+        var repo = new FocusQuest.Repositories.GamificationRepository(harness.Db);
+        var unread = await repo.GetUnreadMentorAlertsAsync(student.UserId);
+
+        Assert.Equal(2, unread.Count);
+        Assert.Contains(unread, n => n.Category == "MentorMessage" && n.Title.Contains("Final Viva Reminder"));
+        Assert.Contains(unread, n => n.Category == "MentorChallenge" && n.Title.Contains("Finals 200 XP Sprint"));
+
+        await repo.MarkMentorAlertsReadAsync(student.UserId);
+        await repo.SaveChangesAsync();
+
+        var afterRead = await repo.GetUnreadMentorAlertsAsync(student.UserId);
+        Assert.Empty(afterRead);
+    }
+
+    [Fact]
     public async Task Api_HealthRulesSwaggerAndAuthGuard_WorkEndToEnd()
     {
         await using var factory = new FocusQuestWebFactory();

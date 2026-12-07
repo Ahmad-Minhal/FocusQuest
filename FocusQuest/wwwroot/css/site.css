@@ -642,16 +642,20 @@ body.fq-mode-auth { background: #14161e; color: #f8fafc; }
 
 .fq-dragon-subtitle { color: #9ca3af; font-size: 0.9rem; text-align: center; margin-bottom: 2rem; }
 
-.fq-dragon-field { position: relative; margin-bottom: 1rem; }
+.fq-dragon-field { margin-bottom: 1rem; }
+
+.fq-dragon-input-wrap { position: relative; display: flex; align-items: center; }
 
 .fq-dragon-field-ico {
     position: absolute;
     left: 1rem;
     top: 50%;
     transform: translateY(-50%);
-    color: #7c8598;
+    color: #94a3b8;
     font-size: 1rem;
+    line-height: 1;
     pointer-events: none;
+    z-index: 2;
 }
 
 .fq-dragon-input, .fq-dragon-select {
@@ -1817,6 +1821,88 @@ body.fq-mode-public {
 
 .fq-boss-hit-flash {
     box-shadow: 0 0 38px rgba(249, 115, 22, 0.72) !important;
+}
+
+/* ==========================================================================
+   MENTOR MESSAGE & NEW CHALLENGE SOUND POPUP MODAL
+   ========================================================================== */
+
+@keyframes fqPopupFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fqPopupScaleIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.fq-mentor-popup-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2050;
+    background: rgba(6, 7, 12, 0.76);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    animation: fqPopupFadeIn 0.22s ease-out;
+}
+
+.fq-mentor-popup-backdrop.fq-mentor-popup-closing {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.fq-mentor-popup-card {
+    width: 100%;
+    max-width: 560px;
+    background: linear-gradient(155deg, rgba(24, 27, 40, 0.98), rgba(13, 15, 23, 0.99));
+    border: 1px solid rgba(251, 146, 60, 0.52);
+    border-radius: 1.35rem;
+    padding: 1.65rem;
+    box-shadow: 0 32px 72px rgba(0, 0, 0, 0.75), 0 0 46px rgba(234, 88, 12, 0.28);
+    animation: fqPopupScaleIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fq-mentor-popup-list {
+    display: grid;
+    gap: 0.75rem;
+    max-height: 52vh;
+    overflow-y: auto;
+    padding-right: 0.2rem;
+}
+
+.fq-mentor-popup-item {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 3px solid #f97316;
+    border-radius: 0.9rem;
+    padding: 0.9rem 1rem;
+}
+
+.fq-popup-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+}
+
+.fq-popup-pill-message {
+    background: rgba(249, 115, 22, 0.2);
+    color: #fdba74;
+    border: 1px solid rgba(249, 115, 22, 0.48);
+}
+
+.fq-popup-pill-challenge {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.56);
 }
 
 @media (max-width: 991.98px) {

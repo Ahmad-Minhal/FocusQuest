@@ -30,7 +30,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="fq-body fq-dark-mode @(layoutMode == "immersive" ? "fq-mode-immersive" : layoutMode == "auth" ? "fq-mode-auth" : useSidebarShell ? "fq-mode-app" : "fq-mode-public")">
+<body class="fq-body fq-dark-mode @(layoutMode == "immersive" ? "fq-mode-immersive" : layoutMode == "auth" ? "fq-mode-auth" : useSidebarShell ? "fq-mode-app" : "fq-mode-public")" data-user-role="@(isAuthenticated ? role : "")">
 
     @if (layoutMode == "immersive")
     {

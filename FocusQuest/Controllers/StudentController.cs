@@ -96,4 +96,31 @@ public class StudentController : Controller
         await _notificationService.MarkAllReadAsync(studentId);
         return RedirectToAction(nameof(Dashboard));
     }
+
+    [HttpGet]
+    public async Task<IActionResult> PendingMentorPopups()
+    {
+        var studentId = User.GetUserId();
+        var alerts = await _gamificationRepository.GetUnreadMentorAlertsAsync(studentId);
+
+        var payload = alerts.Select(a => new
+        {
+            notificationId = a.NotificationId,
+            title = a.Title,
+            message = a.Message,
+            category = a.Category,
+            createdAtIso = DateTime.SpecifyKind(a.CreatedAtUtc, DateTimeKind.Utc).ToString("O")
+        });
+
+        return Json(payload);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> MarkMentorPopupsRead()
+    {
+        var studentId = User.GetUserId();
+        await _gamificationRepository.MarkMentorAlertsReadAsync(studentId);
+        await _gamificationRepository.SaveChangesAsync();
+        return Ok(new { cleared = true });
+    }
 }
