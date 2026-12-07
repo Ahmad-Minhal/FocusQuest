@@ -1,0 +1,30 @@
+name: Focus Quest CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    name: Build & Run xUnit Suite (.NET 9.0)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9.0 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore NuGet dependencies
+        run: dotnet restore FocusQuest.sln
+
+      - name: Build solution (Release)
+        run: dotnet build FocusQuest.sln --configuration Release --no-restore
+
+      - name: Run xUnit automated tests (T01-T15, Regressions & REST API)
+        run: dotnet test FocusQuest.sln --configuration Release --no-build --verbosity normal
